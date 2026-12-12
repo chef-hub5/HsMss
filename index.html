@@ -17,6 +17,9 @@
     .app { min-height:100vh; display:flex; }
     .sidebar { position:fixed; inset:0 auto 0 0; width:238px; background:#10213f; color:#fff; padding:22px 14px; z-index:30; transition:.25s; overflow-y:auto; }
     .brand { display:flex; align-items:center; gap:10px; padding:0 8px 24px; font-size:20px; font-weight:800; }
+    .brand-link { color:inherit;text-decoration:none;cursor:pointer; }
+    .brand-link:hover { opacity:.9; }
+    .brand-link:focus-visible { outline:2px solid currentColor;outline-offset:3px;border-radius:4px; }
     .brand-mark { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(135deg,#3b82f6,#60a5fa); }
     .nav-label { color:#8492aa; font-size:10px; font-weight:800; letter-spacing:1.4px; margin:18px 12px 8px; }
     .nav-item { width:100%; border:0; color:#b9c4d7; background:transparent; display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:9px; margin:3px 0; text-align:left; }
@@ -209,7 +212,7 @@
     .guest-portal .portal-preview-bar { position:relative;z-index:12;background:#111;color:#e5e0d6; }
     .guest-portal .portal-preview-bar .btn-secondary { background:#24211d;border-color:#49443b;color:#f5f0e7; }
     .portal-visual { position:relative;min-height:min(850px,100svh);background:#191714; }
-    .guest-portal .portal-header { position:absolute;inset:0 0 auto;z-index:5;max-width:none;padding:20px max(24px,calc((100vw - 1200px)/2));background:linear-gradient(180deg,rgba(0,0,0,.76),transparent);box-shadow:none;color:#fff; }
+    .guest-portal .portal-header { position:sticky;top:0;z-index:20;max-width:none;padding:18px max(24px,calc((100vw - 1200px)/2));background:rgba(17,16,14,.97);box-shadow:0 4px 18px rgba(0,0,0,.2);color:#fff; }
     .guest-portal .portal-brand { color:#fff;font-family:Georgia,'Times New Roman',serif;font-size:18px;letter-spacing:.04em;text-transform:uppercase; }
     .guest-portal .portal-brand-mark { background:transparent;border:1px solid var(--portal-gold);border-radius:0;color:var(--portal-gold); }
     .guest-portal .portal-nav a { color:#eee8dd;font-size:11px;letter-spacing:.08em;text-transform:uppercase; }
@@ -271,10 +274,35 @@
     .portal-amenities-section .portal-lead { color:#c6bfb2; }
     .portal-amenities-section .portal-amenity { border-color:#4b453a;border-radius:0;color:#eee6d8;font:11px Segoe UI,Arial,sans-serif;letter-spacing:.04em; }
     .portal-booking-section { background:#f4f0e8; }
+    .portal-account-section { background:#fff; }
     .portal-booking-card { border-radius:0;border-color:#ddd5c8;box-shadow:none; }
     .portal-booking-card h2 { font-weight:400; }
     .portal-booking-card .field label { font-family:Segoe UI,Arial,sans-serif; }
     .portal-booking-card .btn { border-radius:0; }
+    .portal-account-bookings { display:grid;gap:10px;margin-top:18px; }
+    .portal-account-booking { padding:14px;border:1px solid #e8e2d7;background:#fff; }
+    .portal-account-booking strong { display:block;margin-bottom:6px;color:#24211c; }
+    .portal-account-booking-meta { display:flex;flex-wrap:wrap;gap:8px 18px;color:#70695e;font:12px/1.6 Segoe UI,Arial,sans-serif; }
+    .portal-account-feedback { margin:12px 0;padding:10px 12px;border-radius:8px;background:#f2f5fa;color:#42516a;font-size:13px; }
+    .portal-account-actions { display:flex;gap:9px;flex-wrap:wrap;margin-top:14px; }
+    body.guest-account-modal-open { overflow:hidden; }
+    .guest-account-modal[hidden] { display:none!important; }
+    .guest-account-modal { position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(12,11,9,.78);backdrop-filter:blur(3px); }
+    .guest-account-dialog { width:min(760px,100%);max-height:min(90vh,900px);overflow:auto;background:#f8f6f1;box-shadow:0 24px 80px rgba(0,0,0,.32); }
+    .guest-account-dialog-header { display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;background:#17140f;color:#fff; }
+    .guest-account-dialog-header h2 { margin:4px 0 0;font-size:25px;font-weight:400; }
+    .guest-account-dialog-header .portal-kicker { color:#e4c990; }
+    .guest-account-dialog-close { flex:none;width:38px;height:38px;border:1px solid #756b5a;background:transparent;color:#fff;font-size:24px;line-height:1;cursor:pointer; }
+    .guest-account-dialog-content { padding:24px; }
+    .guest-account-dialog-content .portal-booking-card { max-width:none;padding:0;border:0;background:transparent;box-shadow:none; }
+    .guest-account-dialog-content .portal-lead { margin-bottom:18px; }
+    .guest-account-dialog-content .field label { font-family:Segoe UI,Arial,sans-serif; }
+    @media(max-width:520px) {
+      .guest-account-modal { padding:10px; }
+      .guest-account-dialog { max-height:94vh; }
+      .guest-account-dialog-header { padding:16px; }
+      .guest-account-dialog-content { padding:18px; }
+    }
     .guest-portal .portal-policy { color:#ded8cd;font:13px/1.85 Segoe UI,Arial,sans-serif; }
     .guest-portal .portal-contact { position:relative;max-width:none;padding:92px 28px;background:#17140f;color:#fff;isolation:isolate; }
     .portal-contact:before { content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.56)); }
@@ -304,6 +332,7 @@
     .portal-stay-fact span { display:block;margin-bottom:6px;color:#827967;font:700 9px Segoe UI,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase; }
     .portal-stay-fact strong { display:block;color:#24211c;font:600 14px/1.5 Segoe UI,Arial,sans-serif; }
     .guest-portal .portal-section { padding-top:82px;padding-bottom:82px; }
+    .guest-portal .portal-section,.guest-portal .portal-booking-section,.guest-portal .portal-contact { scroll-margin-top:88px; }
     .portal-room-card { border-radius:14px; }
     .portal-room-photo { min-height:360px; }
     .portal-room-photo > img { height:400px; }
@@ -367,6 +396,31 @@
     .subscription-toolbar ~ .pricing-grid .plan > strong { font-size:16px; }
     .subscription-toolbar ~ .pricing-grid .plan-price { font-size:clamp(20px,2vw,28px); }
     .subscription-toolbar ~ .pricing-grid .plan .btn { font-size:13px; }
+    .assistant-widget { position:fixed;right:22px;bottom:22px;z-index:100; }
+    .assistant-launcher { border:0;border-radius:999px;padding:13px 18px;background:#2563eb;color:#fff;font-weight:750;box-shadow:0 10px 28px rgba(20,38,74,.24); }
+    .assistant-panel { position:absolute;right:0;bottom:62px;width:min(380px,calc(100vw - 32px));height:min(520px,calc(100vh - 110px));display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 18px 55px rgba(20,38,74,.22); }
+    .assistant-panel[hidden] { display:none; }
+    .assistant-header { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;background:#10213f;color:#fff; }
+    .assistant-header strong { display:block;font-size:14px; }
+    .assistant-header small { display:block;margin-top:3px;color:#ccd6e5;font-size:11px; }
+    .assistant-close { border:0;background:transparent;color:#fff;font-size:22px; }
+    .assistant-disclaimer { margin:0;padding:9px 14px;background:#f5f7fb;color:#667085;font-size:10px;line-height:1.45; }
+    .assistant-messages { flex:1;display:flex;flex-direction:column;gap:9px;overflow-y:auto;padding:13px; }
+    .assistant-message { max-width:90%;padding:10px 12px;border-radius:12px;background:#f0f3f8;color:#25344a;font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap; }
+    .assistant-message.user { align-self:flex-end;background:#e8f0ff;color:#173b75; }
+    .assistant-typing { display:flex;align-items:center;gap:4px;width:max-content;padding:11px 13px;border-radius:12px;background:#f0f3f8; }
+    .assistant-typing span { width:6px;height:6px;border-radius:50%;background:#667085;animation:assistantTyping 1.1s infinite ease-in-out; }
+    .assistant-typing span:nth-child(2) { animation-delay:.15s; }
+    .assistant-typing span:nth-child(3) { animation-delay:.3s; }
+    @keyframes assistantTyping { 0%,60%,100% { opacity:.35;transform:translateY(0); } 30% { opacity:1;transform:translateY(-3px); } }
+    @media(prefers-reduced-motion:reduce) { .assistant-typing span { animation:none;opacity:.7; } }
+    .assistant-form { display:flex;gap:8px;padding:12px;border-top:1px solid var(--line); }
+    .assistant-form input { min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;padding:10px 11px; }
+    .assistant-form .btn { flex:none; }
+    .assistant-suggestions { display:flex;flex-wrap:wrap;gap:7px;padding:0 12px 10px; }
+    .assistant-suggestion { border:1px solid #d9e2f0;border-radius:999px;padding:7px 10px;background:#fff;color:#34445f;font-size:11px;text-align:left; }
+    .assistant-suggestion:hover { border-color:#9bb7e9;background:#f5f8ff; }
+    @media(max-width:520px) { .assistant-widget { right:12px;bottom:12px; } .assistant-panel { right:-4px;bottom:58px;height:min(500px,calc(100vh - 90px)); } }
     .auth-shell { min-height:100vh; display:grid; place-items:center; padding:20px; background:linear-gradient(135deg,#eef5ff,#f8fafc); }
     .auth-card { width:min(470px,100%); background:#fff; border:1px solid var(--line); border-radius:18px; padding:28px; box-shadow:0 18px 50px rgba(31,55,94,.12); }
     .auth-card .brand { color:var(--ink); justify-content:center; padding:0 0 8px; }
@@ -596,11 +650,11 @@
 <body>
   <div id="landingView" class="landing hidden">
     <nav class="landing-nav">
-      <div class="brand"><span class="brand-mark">H</span> HotelHub</div>
+      <a class="brand brand-link" href="#landing-home" aria-label="HotelHub home" onclick="event.preventDefault();scrollToSection('landing-home')"><span class="brand-mark">H</span> HotelHub</a>
       <div class="landing-nav-links" id="landingNavLinks"><button onclick="scrollToSection('how-it-works')">How it works</button><button onclick="scrollToSection('product-tour')">Product</button><button onclick="scrollToSection('who-its-for')">Who it's for</button><button onclick="scrollToSection('pricing')">Pricing</button></div>
       <div class="landing-nav-actions"><button class="btn btn-secondary" onclick="showAuth('login')">Admin sign in</button><button class="btn btn-secondary nav-demo-btn" onclick="scrollToSection('contact')">Request demo</button><button class="btn" onclick="scrollToSection('pricing')">Subscribe</button><button class="btn btn-secondary nav-try-btn" onclick="showAuth('signup')">Start free trial</button><button class="landing-menu-toggle" id="landingMenuToggle" type="button" aria-controls="landingNavLinks" aria-expanded="false">Menu</button></div>
     </nav>
-    <section class="hero">
+    <section class="hero" id="landing-home">
       <div class="hero-image-panel">
         <!-- Change this src to use a different image on the left. -->
         <img class="hero-image" src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&amp;fit=crop&amp;w=1600&amp;q=85" alt="">
@@ -767,7 +821,7 @@
 
   <div id="appView" class="app hidden">
     <aside class="sidebar" id="sidebar">
-      <div class="brand"><span class="brand-mark">H</span> HotelHub</div>
+      <a class="brand brand-link" href="#dashboard" aria-label="HotelHub dashboard" onclick="event.preventDefault();navigate('dashboard')"><span class="brand-mark">H</span> HotelHub</a>
       <nav>
         <div class="nav-label">WORKSPACE</div>
         <button class="nav-item active" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg> Dashboard</button>
@@ -803,6 +857,7 @@
       </header>
       <div class="content" id="content"></div>
     </main>
+    <div id="hotelAssistantMount"></div>
   </div>
 
   <div id="guestPortalView" class="hidden"></div>
@@ -908,13 +963,12 @@
     let trialExpiryTimer=null;
     let selectedPlan='Professional';
     const PLAN_TIERS=[
-      {name:'Starter',rooms:'Up to 20 rooms',roomLimit:20,hotelLimit:1,hotelLabel:'1 hotel workspace',staffLimit:5,staffLabel:'Up to 5 staff accounts per hotel',advancedReports:false,portalCustomization:false},
-      {name:'Professional',rooms:'Up to 100 rooms',roomLimit:100,hotelLimit:5,hotelLabel:'Up to 5 hotel workspaces',staffLimit:15,staffLabel:'Up to 15 staff accounts per hotel',advancedReports:true,portalCustomization:true},
-      {name:'Enterprise',rooms:'Unlimited rooms',roomLimit:Infinity,hotelLimit:Infinity,hotelLabel:'Unlimited hotel workspaces',staffLimit:Infinity,staffLabel:'Unlimited staff accounts per hotel',advancedReports:true,portalCustomization:true}
+      {name:'Starter',rooms:'Up to 20 rooms',roomLimit:20,hotelLimit:1,hotelLabel:'1 hotel workspace',staffLimit:5,staffLabel:'Up to 5 staff accounts per hotel',advancedReports:false,portalCustomization:false,guestBookingRequests:false,guestProfiles:false,guestAssistant:false,adminAssistant:false},
+      {name:'Professional',rooms:'Up to 100 rooms',roomLimit:100,hotelLimit:5,hotelLabel:'Up to 5 hotel workspaces',staffLimit:15,staffLabel:'Up to 15 staff accounts per hotel',advancedReports:true,portalCustomization:true,guestBookingRequests:true,guestProfiles:true,guestAssistant:true,adminAssistant:false},
+      {name:'Enterprise',rooms:'Unlimited rooms',roomLimit:Infinity,hotelLimit:Infinity,hotelLabel:'Unlimited hotel workspaces',staffLimit:Infinity,staffLabel:'Unlimited staff accounts per hotel',advancedReports:true,portalCustomization:true,guestBookingRequests:true,guestProfiles:true,guestAssistant:true,adminAssistant:true}
     ];
     const CORE_PLAN_FEATURES=[
       'Reservations, room assignments & guest profiles',
-      'Guest booking-request portal',
       'Room rates, availability & check-in/check-out',
       'Housekeeping & maintenance tracking',
       'Restaurant menus, orders, inventory & supplies',
@@ -926,6 +980,13 @@
     let googleResendTimer=null;
     let portalBookingMessage='';
     let portalBookingSubmitted=false;
+    const hotelAssistantState={open:false,busy:false,messages:[]};
+    const guestAssistantState={open:false,busy:false,messages:[]};
+    const guestAccountState={stage:'signedOut',busy:false,email:'',name:'',phone:'',challengeId:'',profile:null,bookings:[],message:''};
+    let guestAccountModalOpen=false;
+    let guestAccountScope='';
+    let hotelAssistantTenantId='';
+    let guestAssistantSlug='';
     let profileImageDraft='';
     let saveActionInProgress=false;
     let saveActionPromise=null;
@@ -1032,6 +1093,8 @@
     function planFeatureList(plan) {
       return [
         ...CORE_PLAN_FEATURES,
+        ...(plan.guestBookingRequests?['Guest booking-request portal']:[]),
+        ...(plan.guestProfiles?['Guest self-service accounts, profiles & cross-hotel booking history']:[]),
         plan.hotelLabel,
         plan.staffLabel,
         plan.advancedReports
@@ -1039,7 +1102,9 @@
           : 'Dashboard summaries; advanced reports & CSV export on Professional and Enterprise',
         plan.portalCustomization
           ? 'Custom portal branding, colors, images & welcome content'
-          : 'Standard guest portal; custom branding and imagery on Professional and Enterprise'
+          : 'Standard guest portal; custom branding and imagery on Professional and Enterprise',
+        ...(plan.guestAssistant?['AI guest FAQ assistant for hotel information']:[]),
+        ...(plan.adminAssistant?['Admin-only Ask HotelHub operations assistant']:[])
       ];
     }
 
@@ -1195,6 +1260,7 @@
         workspaceRetryAttempts.delete(key);
         workspaceSyncErrors.delete(key);
         markWorkspaceCacheSynced(key,job.revision,response.savedAt);
+        if(response.notificationWarning)toast(response.notificationWarning);
         if(response.spreadsheetUrl&&sessionStorage.getItem('hotelHubActiveEmail')===job.email){
           sessionStorage.setItem('hotelHubSpreadsheetUrl',response.spreadsheetUrl);
         }
@@ -1734,6 +1800,7 @@
         name:response.name||cachedAccount.name||email,
         email,
         profileImage:response.profileImage||cachedAccount.profileImage||'',
+        assistantConfigured:response.assistantConfigured===true,
         role:sessionStorage.getItem('hotelHubActiveStaffEmail')?(cachedAccount.role||'Receptionist'):'Hotel Owner/Admin',
         plan:response.plan||cachedAccount.plan||'Professional',
         trialStart:response.trialStart||cachedAccount.trialStart||'',
@@ -1792,6 +1859,8 @@
       render();
     }
     async function setup() {
+      guestAccountModalOpen=false;
+      document.body.classList.remove('guest-account-modal-open');
       $('#guestPortalView').classList.add('hidden');
       $('#guestPortalView').innerHTML='';
       const signedInEmail=sessionStorage.getItem('hotelHubActiveEmail');
@@ -1827,6 +1896,13 @@
         const response=await postToAppsScript('publicPortal',{slug});
         if(response.success&&response.data){
           db=response.data;
+          db.bookingRequestsEnabled=response.bookingRequestsEnabled===true;
+          db.guestAccountsEnabled=response.guestAccountsEnabled===true;
+          db.guestAccountScope=db.guestAccountsEnabled?String(response.guestAccountScope||''):'';
+          if(guestAccountScope!==db.guestAccountScope)resetGuestAccountState();
+          guestAccountScope=db.guestAccountScope;
+          db.assistantEnabled=response.assistantEnabled===true;
+          db.assistantConfigured=response.assistantConfigured===true;
           ensureDbCollections();
           portalBookingMessage='';
           portalBookingSubmitted=false;
@@ -1836,6 +1912,7 @@
           $('#appView').classList.add('hidden');
           $('#guestPortalView').classList.remove('hidden');
           renderGuestPortal();
+          if(db.guestAccountsEnabled)restoreGuestAccount(db.portal.slug,db.guestAccountScope);
           window.scrollTo(0,0);
           return;
         }
@@ -2426,6 +2503,105 @@
       else renderSettings();
       bindSaveButtonProgress($('#content'));
       applySubscriptionAccess();
+      renderHotelAssistantWidget();
+    }
+    function renderAssistantSuggestions(questions,inputId){
+      if(!questions.length)return '';
+      return `<div class="assistant-suggestions" aria-label="Suggested questions">${questions.map(question=>`<button class="assistant-suggestion" type="button" data-assistant-input="${inputId}" data-assistant-question="${esc(question)}">${esc(question)}</button>`).join('')}</div>`;
+    }
+    function bindAssistantSuggestions(root){
+      $$('.assistant-suggestion',root).forEach(button=>button.addEventListener('click',()=>{
+        const input=$('#'+button.dataset.assistantInput);
+        const form=input?.form;
+        if(!input||!form)return;
+        input.value=button.dataset.assistantQuestion||'';
+        if(typeof form.requestSubmit==='function')form.requestSubmit();
+        else form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+      }));
+    }
+    function assistantHistoryForRequest(messages){
+      return messages
+        .filter((message,index)=>!(index===0&&message.role==='assistant'))
+        .slice(-6)
+        .map(message=>({role:message.role,text:message.text}));
+    }
+    function renderHotelAssistantWidget(){
+      const mount=$('#hotelAssistantMount');
+      if(!mount)return;
+      const account=activeAccount();
+      const tenant=activeTenant();
+      const staffPortal=Boolean(sessionStorage.getItem('hotelHubActiveStaffEmail'))||
+        Boolean(account&&account.role==='staff');
+      if(!account||!tenant||staffPortal||!hasPlanFeature('adminAssistant',account.plan)){
+        mount.innerHTML='';
+        hotelAssistantTenantId='';
+        hotelAssistantState.open=false;
+        hotelAssistantState.busy=false;
+        hotelAssistantState.messages=[];
+        return;
+      }
+      if(hotelAssistantTenantId!==tenant.id){
+        hotelAssistantTenantId=tenant.id;
+        hotelAssistantState.open=false;
+        hotelAssistantState.busy=false;
+        hotelAssistantState.messages=[];
+      }
+      const configured=account.assistantConfigured===true;
+      const messages=hotelAssistantState.messages;
+      const hasUserMessages=messages.some(message=>message.role==='user');
+      mount.innerHTML=`<div class="assistant-widget">
+        ${hotelAssistantState.open?`<section class="assistant-panel" role="dialog" aria-label="Ask HotelHub">
+          <header class="assistant-header"><div><strong>Ask HotelHub</strong><small>Hotel operations assistant</small></div><button class="assistant-close" type="button" aria-label="Close assistant" onclick="toggleHotelAssistant()">×</button></header>
+          <p class="assistant-disclaimer">Your question and limited workspace summaries are sent to Google Gemini. AI can make mistakes; check important information in your workspace. This assistant cannot make changes.</p>
+          <div class="assistant-messages" id="hotelAssistantMessages" aria-live="polite">${messages.map(message=>`<div class="assistant-message ${message.role==='user'?'user':''}">${esc(message.text)}</div>`).join('')}${hotelAssistantState.busy?'<div class="assistant-typing" role="status" aria-label="Ask HotelHub is typing"><span></span><span></span><span></span></div>':''}</div>
+          ${configured&&!hasUserMessages?renderAssistantSuggestions(['Summarize reservations by status','How many rooms are currently available?','Are any items low on stock?'],'hotelAssistantQuestion'):''}
+          ${configured?`<form class="assistant-form" id="hotelAssistantForm"><input id="hotelAssistantQuestion" maxlength="500" placeholder="Ask about this hotel..." aria-label="Ask HotelHub a question" required${hotelAssistantState.busy?' disabled':''}><button class="btn" type="submit"${hotelAssistantState.busy?' disabled':''}>${hotelAssistantState.busy?'…':'Ask'}</button></form>`:'<p class="assistant-disclaimer">Ask HotelHub is not configured yet. Add GEMINI_API_KEY in Apps Script properties to enable it.</p>'}
+        </section>`:''}
+        <button class="assistant-launcher" type="button" aria-expanded="${hotelAssistantState.open}" onclick="toggleHotelAssistant()">Ask HotelHub</button>
+      </div>`;
+      const messagesElement=$('#hotelAssistantMessages');
+      if(messagesElement)messagesElement.scrollTop=messagesElement.scrollHeight;
+      $('#hotelAssistantForm')?.addEventListener('submit',submitHotelAssistantQuestion);
+      bindAssistantSuggestions(mount);
+    }
+    function toggleHotelAssistant(){
+      hotelAssistantState.open=!hotelAssistantState.open;
+      if(hotelAssistantState.open&&!hotelAssistantState.messages.length){
+        hotelAssistantState.messages.push({role:'assistant',text:'Ask about operations, reservations, rooms, housekeeping, and reports. Answers exclude guest and staff personal contact details.'});
+      }
+      renderHotelAssistantWidget();
+      if(hotelAssistantState.open)$('#hotelAssistantQuestion')?.focus();
+    }
+    async function submitHotelAssistantQuestion(event){
+      event.preventDefault();
+      if(hotelAssistantState.busy)return;
+      const question=$('#hotelAssistantQuestion').value.trim();
+      if(!question)return;
+      const tenant=activeTenant();
+      if(!tenant)return;
+      const tenantId=tenant.id;
+      hotelAssistantState.messages.push({role:'user',text:question});
+      hotelAssistantState.busy=true;
+      renderHotelAssistantWidget();
+      try{
+        const response=await postToAppsScript('assistantChat',{
+          mode:'admin',
+          backendToken:sessionStorage.getItem('hotelHubBackendToken')||'',
+          tenantId:tenantId,
+          question:question,
+          history:assistantHistoryForRequest(hotelAssistantState.messages.slice(0,-1))
+        });
+        if(hotelAssistantTenantId!==tenantId)return;
+        hotelAssistantState.messages.push({
+          role:'assistant',
+          text:response.success?response.answer:(response.message||'The assistant could not respond. Please try again.')
+        });
+      }finally{
+        if(hotelAssistantTenantId===tenantId){
+          hotelAssistantState.busy=false;
+          renderHotelAssistantWidget();
+        }
+      }
     }
     const STAFF_SCHEDULE_DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
     function normalizeStaffSchedule(schedule){
@@ -3626,11 +3802,20 @@
       ensureDbCollections();
       const portal=db.portal;
       const canCustomizePortal=hasPlanFeature('portalCustomization');
+      const canAcceptBookingRequests=hasPlanFeature('guestBookingRequests');
+      const canManageGuestProfiles=hasPlanFeature('guestProfiles');
       const brandingDisabled=canCustomizePortal?'':' disabled';
-      const portalPlanNotice=canCustomizePortal?'':`<p class="contact-note">Starter includes a standard guest portal. Upgrade to Professional or Enterprise to customize its branding, colors, images, and welcome content. <button class="action-link" onclick="navigate('subscription')">View plans</button></p>`;
-      $('#content').innerHTML=`<div class="toolbar"><div><strong>Guest booking portal</strong><div class="muted" style="font-size:12px;margin-top:4px">Create a branded page where guests can explore rooms and send booking requests.</div></div><span class="badge ${portal.published?'badge-green':'badge-gray'}">${portal.published?'Published':'Draft'}</span></div>
+      const portalPlanNotices=[
+        canCustomizePortal?'':`<p class="contact-note">Starter includes a standard guest portal. Upgrade to Professional or Enterprise to customize its branding, colors, images, and welcome content. <button class="action-link" onclick="navigate('subscription')">View plans</button></p>`,
+        canAcceptBookingRequests?'':`<p class="contact-note">The Starter guest portal displays hotel information and room details. Online booking requests are available with Professional and Enterprise. <button class="action-link" onclick="navigate('subscription')">View plans</button></p>`,
+        canManageGuestProfiles?'':`<p class="contact-note">Guest self-service accounts, profiles, and booking history across your hotel group are available with Professional and Enterprise. <button class="action-link" onclick="navigate('subscription')">View plans</button></p>`
+      ].filter(Boolean).join('');
+      const portalPurpose=canAcceptBookingRequests
+        ?'Create a branded page where guests can explore rooms and send booking requests.'
+        :'Create a guest-facing page where visitors can explore hotel information and room details.';
+      $('#content').innerHTML=`<div class="toolbar"><div><strong>Guest booking portal</strong><div class="muted" style="font-size:12px;margin-top:4px">${portalPurpose}</div></div><span class="badge ${portal.published?'badge-green':'badge-gray'}">${portal.published?'Published':'Draft'}</span></div>
         <div class="card" style="max-width:900px"><div class="card-head"><span class="card-title">Portal design & details</span><span class="muted" style="font-size:11px">Saved to your Google Sheet</span></div>
-          ${portalPlanNotice}
+          ${portalPlanNotices}
           <div class="form-grid">
             <div class="field"><label for="portalName">Display name *</label><input id="portalName" value="${esc(portal.brandName)}" required${brandingDisabled}></div>
             <div class="field"><label for="portalSlug">Portal address slug</label><input id="portalSlug" value="${esc(portal.slug)}" placeholder="your-hotel"${brandingDisabled}></div>
@@ -3766,6 +3951,13 @@
     function renderGuestPortal(){
       ensureDbCollections();
       const portal=db.portal,color=safePortalColor(portal.brandColor);
+      const bookingEnabled=db.bookingRequestsEnabled===true;
+      if(guestAssistantSlug!==portal.slug){
+        guestAssistantSlug=portal.slug;
+        guestAssistantState.open=false;
+        guestAssistantState.busy=false;
+        guestAssistantState.messages=[];
+      }
       const rooms=portalRoomCategories();
       const amenities=(portal.amenities||'').split(',').map(item=>item.trim()).filter(Boolean);
       const customCover=safePortalImageURL(portal.heroImage),coverUrl=customCover||PORTAL_STOCK_IMAGES.hero;
@@ -3775,58 +3967,84 @@
       const gallery=`<div class="portal-gallery-grid">${displayGallery.map((url,index)=>`<img src="${esc(url)}" alt="${galleryImages.length?esc(portal.brandName)+' property view':'Illustrative hotel view'} ${index+1}" loading="lazy">`).join('')}</div>${galleryImages.length?'':'<p class="portal-gallery-caption">Illustrative photography · Replace with your property photos in portal setup</p>'}`;
       const roomCards=rooms.length?rooms.map(room=>{
         const customImage=safePortalImageURL(room.image),imageUrl=customImage||PORTAL_STOCK_IMAGES.rooms[room.type]||PORTAL_STOCK_IMAGES.rooms.Standard;
-        return `<article class="portal-room-card"><div class="portal-room-photo"><img src="${esc(imageUrl)}" alt="${customImage?`${esc(room.type)} room at ${esc(portal.brandName)}`:`Illustrative ${esc(room.type)} room`}" loading="lazy">${customImage?'':'<span class="portal-room-photo-note">Sample photo</span>'}<div class="portal-room-photo-details"><h3>${esc(room.type)} room</h3><span class="portal-room-available">${room.count} available</span><div class="portal-room-price">${formatMoney(room.rate)} <small>per night</small></div><button class="btn" type="button" data-book-room="${esc(room.roomNumber)}">Request this room</button></div></div></article>`;
+        return `<article class="portal-room-card"><div class="portal-room-photo"><img src="${esc(imageUrl)}" alt="${customImage?`${esc(room.type)} room at ${esc(portal.brandName)}`:`Illustrative ${esc(room.type)} room`}" loading="lazy">${customImage?'':'<span class="portal-room-photo-note">Sample photo</span>'}<div class="portal-room-photo-details"><h3>${esc(room.type)} room</h3><span class="portal-room-available">${room.count} available</span><div class="portal-room-price">${formatMoney(room.rate)} <small>per night</small></div>${bookingEnabled?`<button class="btn" type="button" data-book-room="${esc(room.roomNumber)}">Request this room</button>`:''}</div></div></article>`;
       }).join(''):'<div class="dashboard-empty">Room options will appear here when rooms are marked available.</div>';
       const aboutImageOne=displayGallery[0],aboutImageTwo=displayGallery[1]||displayGallery[0];
       const aboutAlt=galleryImages.length?'Hotel property photo':'Illustrative hotel photography';
       const options=portalRoomCategories(localDateISO(),dateOffsetISO(1));
+      const assistantMarkup=db.assistantEnabled?renderGuestAssistantMarkup(portal):'';
+      const guestAccountEnabled=db.guestAccountsEnabled===true;
+      const guestAccountMarkup=guestAccountEnabled?renderGuestAccountMarkup():'';
+      const guestAccountHeaderButton=guestAccountEnabled?'<button class="btn btn-secondary" id="guestAccountOpen" type="button" aria-label="Open guest account">Account</button>':'';
+      const bookingHeaderButton=bookingEnabled?`<button class="btn" type="button" style="background:${color}" onclick="scrollPortalTo('portal-booking')">Book a stay</button>`:'';
+      const bookingFact=bookingEnabled?'Request online · Hotel confirms your stay':'Contact the hotel directly to arrange a booking';
+      const roomLead=bookingEnabled
+        ?'Explore available room types, view the nightly rate, and request a stay.'
+        :'Explore room types and nightly rates, then contact the hotel to make a booking.';
+      const availabilityMarkup=bookingEnabled?`<section class="portal-booking-strip" aria-label="Check room availability"><div class="portal-search-grid">
+        <div class="field"><label for="portalSearchIn">Check-in</label><input id="portalSearchIn" type="date" min="${localDateISO()}" value="${localDateISO()}"></div>
+        <div class="field"><label for="portalSearchOut">Check-out</label><input id="portalSearchOut" type="date" min="${dateOffsetISO(1)}" value="${dateOffsetISO(1)}"></div>
+        <div class="field"><label for="portalSearchAdults">Adults</label><input id="portalSearchAdults" type="number" min="1" value="1"></div>
+        <div class="field"><label for="portalSearchChildren">Children</label><input id="portalSearchChildren" type="number" min="0" value="0"></div>
+        <button class="btn" type="button" style="background:${color}" onclick="checkPortalAvailability()">Check availability</button>
+      </div><div class="portal-search-message" id="portalSearchMessage" aria-live="polite"></div></section>`:'';
+      const bookingSectionMarkup=bookingEnabled?`<section class="portal-booking-section" id="portal-booking"><div class="portal-section"><div class="portal-booking-card"><h2>Request a booking</h2><p class="portal-lead">Your request will be saved to the hotel workspace for follow-up. No payment is taken here.</p>${portalBookingMessage?`<div class="portal-feedback">${esc(portalBookingMessage)}</div>`:''}
+        <form id="portalBookingForm"><div class="portal-booking-grid">
+          <div class="field"><label for="portalGuestName">Full name *</label><input id="portalGuestName" autocomplete="name" value="${esc(guestAccountState.profile?.name||'')}" required></div>
+          <div class="field"><label for="portalGuestEmail">${guestAccountState.profile?'Verified email':'Email'} *</label><input id="portalGuestEmail" type="email" autocomplete="email" value="${esc(guestAccountState.profile?.email||'')}"${guestAccountState.profile?' readonly':''} required></div>
+          <div class="field"><label for="portalGuestPhone">Phone</label><input id="portalGuestPhone" type="tel" autocomplete="tel" value="${esc(guestAccountState.profile?.phone||'')}"></div>
+          <div class="field"><label for="portalRoom">Room type *</label><select id="portalRoom" required><option value="">Select a room type</option>${options.map(room=>`<option value="${esc(room.roomNumber)}">${esc(room.type)} room · ${room.count} available · ${formatMoney(room.rate)}/night</option>`).join('')}</select></div>
+          <div class="field"><label for="portalCheckin">Check-in *</label><input id="portalCheckin" type="date" min="${localDateISO()}" value="${localDateISO()}" required></div>
+          <div class="field"><label for="portalCheckout">Check-out *</label><input id="portalCheckout" type="date" min="${dateOffsetISO(1)}" value="${dateOffsetISO(1)}" required></div>
+          <div class="field"><label for="portalAdults">Adults</label><input id="portalAdults" type="number" min="1" value="1" required></div>
+          <div class="field"><label for="portalChildren">Children</label><input id="portalChildren" type="number" min="0" value="0" required></div>
+          <div class="field full"><label for="portalRequests">Special requests</label><textarea id="portalRequests" rows="2"></textarea></div>
+          <div class="portal-estimate" id="portalEstimate">Select a room and dates to view your estimated total.</div>
+          <div class="field full"><button class="btn" type="submit" style="background:${color}"${portalBookingSubmitted?' disabled':''}>${portalBookingSubmitted?'Booked':'Send booking request'}</button></div>
+        </div></form></div></div></section>`:'';
+      const contactBookingButton=bookingEnabled?`<button class="btn" type="button" style="background:${color}" onclick="scrollPortalTo('portal-booking')">Request a stay</button>`:'';
       $('#guestPortalView').innerHTML=`<div class="guest-portal" id="portal-top" style="--portal-brand:${color}">
+        <header class="portal-header"><a class="portal-brand" href="#portal-top"><span class="portal-brand-mark">${esc((portal.brandName||'H').trim().charAt(0).toUpperCase())}</span>${esc(portal.brandName)}</a><div class="portal-header-actions"><nav class="portal-nav" id="portalNavigation" aria-label="Hotel navigation"><a href="#portal-about">The hotel</a><a href="#portal-rooms">Rooms</a><a href="#portal-gallery">Gallery</a><a href="#portal-amenities">Amenities</a><a href="#portal-policies">Policies</a><a href="#portal-contact">Contact</a></nav>${guestAccountHeaderButton}${bookingHeaderButton}<button class="portal-menu-toggle" id="portalMenuToggle" type="button" aria-label="Open hotel navigation" aria-expanded="false">☰</button></div></header>
         <div class="portal-visual">
-          <header class="portal-header"><a class="portal-brand" href="#portal-top"><span class="portal-brand-mark">${esc((portal.brandName||'H').trim().charAt(0).toUpperCase())}</span>${esc(portal.brandName)}</a><div class="portal-header-actions"><nav class="portal-nav" id="portalNavigation" aria-label="Hotel navigation"><a href="#portal-about">The hotel</a><a href="#portal-rooms">Rooms</a><a href="#portal-gallery">Gallery</a><a href="#portal-amenities">Amenities</a><a href="#portal-policies">Policies</a><a href="#portal-contact">Contact</a></nav><button class="btn" type="button" style="background:${color}" onclick="scrollPortalTo('portal-booking')">Book a stay</button><button class="portal-menu-toggle" id="portalMenuToggle" type="button" aria-label="Open hotel navigation" aria-expanded="false">☰</button></div></header>
           <section class="portal-hero">${cover}${customCover?'':'<span class="portal-photo-note">Illustrative hotel photography</span>'}<div class="portal-hero-content"><span class="portal-eyebrow">${esc(portal.brandName)}</span><h1>${esc(portal.headline)}</h1><p>${esc(portal.description)}</p><button class="btn" type="button" style="background:${color}" onclick="scrollPortalTo('portal-rooms')">Explore rooms</button></div></section>
-          <section class="portal-booking-strip" aria-label="Check room availability"><div class="portal-search-grid">
-            <div class="field"><label for="portalSearchIn">Check-in</label><input id="portalSearchIn" type="date" min="${localDateISO()}" value="${localDateISO()}"></div>
-            <div class="field"><label for="portalSearchOut">Check-out</label><input id="portalSearchOut" type="date" min="${dateOffsetISO(1)}" value="${dateOffsetISO(1)}"></div>
-            <div class="field"><label for="portalSearchAdults">Adults</label><input id="portalSearchAdults" type="number" min="1" value="1"></div>
-            <div class="field"><label for="portalSearchChildren">Children</label><input id="portalSearchChildren" type="number" min="0" value="0"></div>
-            <button class="btn" type="button" style="background:${color}" onclick="checkPortalAvailability()">Check availability</button>
-          </div><div class="portal-search-message" id="portalSearchMessage" aria-live="polite"></div></section>
+          ${availabilityMarkup}
         </div>
         <section class="portal-stay-facts" aria-label="Important stay information">
           <div class="portal-stay-fact"><span>Check-in</span><strong>From ${esc(portal.checkinTime||'14:00')}</strong></div>
           <div class="portal-stay-fact"><span>Check-out</span><strong>By ${esc(portal.checkoutTime||'11:00')}</strong></div>
-          <div class="portal-stay-fact"><span>Booking</span><strong>Request online · Hotel confirms your stay</strong></div>
+          <div class="portal-stay-fact"><span>Booking</span><strong>${esc(bookingFact)}</strong></div>
         </section>
         <section class="portal-section portal-about" id="portal-about">
           <div class="portal-about-copy"><span class="portal-kicker">Welcome to ${esc(portal.brandName)}</span><h2>A stay shaped around comfort and thoughtful service</h2><p class="portal-lead">${esc(portal.address||db.address||'We look forward to welcoming you.')}</p><p>${esc(portal.description)}</p><button class="btn" type="button" style="background:${color}" onclick="scrollPortalTo('portal-rooms')">Discover your room</button></div>
           <div class="portal-about-photos"><img src="${esc(aboutImageOne)}" alt="${aboutAlt}" loading="lazy"><img src="${esc(aboutImageTwo)}" alt="${aboutAlt}" loading="lazy"></div>
         </section>
-        <section class="portal-section portal-rooms-section" id="portal-rooms"><div class="portal-section-heading"><span class="portal-kicker">Stay your way</span><h2>Choose your room</h2><p class="portal-lead">Explore available room types, view the nightly rate, and request a stay. Prices are shown in ${esc(String(db.currency||'NGN').slice(0,3))}.</p></div><div class="portal-room-grid">${roomCards}</div></section>
+        <section class="portal-section portal-rooms-section" id="portal-rooms"><div class="portal-section-heading"><span class="portal-kicker">Stay your way</span><h2>Choose your room</h2><p class="portal-lead">${esc(roomLead)} Prices are shown in ${esc(String(db.currency||'NGN').slice(0,3))}.</p></div><div class="portal-room-grid">${roomCards}</div></section>
         <section class="portal-section portal-gallery-section" id="portal-gallery"><div class="portal-section-heading"><span class="portal-kicker">The property</span><h2>Explore the spaces</h2><p class="portal-lead">A closer look at the places and atmosphere around your stay.</p></div>${gallery}</section>
         <section class="portal-section portal-amenities-section" id="portal-amenities"><div class="portal-section-heading"><span class="portal-kicker">Services & facilities</span><h2>Comfort throughout your stay</h2><p class="portal-lead">Explore the amenities and services configured by the property.</p></div><div class="portal-amenities">${amenities.length?amenities.map(item=>`<span class="portal-amenity">${esc(item)}</span>`).join(''):'<span class="muted">Contact the hotel for amenity details.</span>'}</div></section>
-        <section class="portal-booking-section" id="portal-booking"><div class="portal-section"><div class="portal-booking-card"><h2>Request a booking</h2><p class="portal-lead">Your request will be saved to the hotel workspace for follow-up. No payment is taken here.</p>${portalBookingMessage?`<div class="portal-feedback">${esc(portalBookingMessage)}</div>`:''}
-          <form id="portalBookingForm"><div class="portal-booking-grid">
-            <div class="field"><label for="portalGuestName">Full name *</label><input id="portalGuestName" autocomplete="name" required></div>
-            <div class="field"><label for="portalGuestEmail">Email *</label><input id="portalGuestEmail" type="email" autocomplete="email" required></div>
-            <div class="field"><label for="portalGuestPhone">Phone</label><input id="portalGuestPhone" type="tel" autocomplete="tel"></div>
-            <div class="field"><label for="portalRoom">Room type *</label><select id="portalRoom" required><option value="">Select a room type</option>${options.map(room=>`<option value="${esc(room.roomNumber)}">${esc(room.type)} room · ${room.count} available · ${formatMoney(room.rate)}/night</option>`).join('')}</select></div>
-            <div class="field"><label for="portalCheckin">Check-in *</label><input id="portalCheckin" type="date" min="${localDateISO()}" value="${localDateISO()}" required></div>
-            <div class="field"><label for="portalCheckout">Check-out *</label><input id="portalCheckout" type="date" min="${dateOffsetISO(1)}" value="${dateOffsetISO(1)}" required></div>
-            <div class="field"><label for="portalAdults">Adults</label><input id="portalAdults" type="number" min="1" value="1" required></div>
-            <div class="field"><label for="portalChildren">Children</label><input id="portalChildren" type="number" min="0" value="0" required></div>
-            <div class="field full"><label for="portalRequests">Special requests</label><textarea id="portalRequests" rows="2"></textarea></div>
-            <div class="portal-estimate" id="portalEstimate">Select a room and dates to view your estimated total.</div>
-            <div class="field full"><button class="btn" type="submit" style="background:${color}"${portalBookingSubmitted?' disabled':''}>${portalBookingSubmitted?'Booked':'Send booking request'}</button></div>
-          </div></form></div></div></section>
+        ${bookingSectionMarkup}
+        ${guestAccountMarkup}
         <section class="portal-section" id="portal-policies"><span class="portal-kicker">A few details</span><h2>Before your stay</h2><p class="portal-lead">Check-in: ${esc(portal.checkinTime)} · Check-out: ${esc(portal.checkoutTime)}</p><div class="portal-policy">${esc(portal.policies||'Please contact the property for booking and stay policies.')}</div></section>
-        <section class="portal-contact" id="portal-contact"><img class="portal-contact-bg" src="${esc(coverUrl)}" alt="" loading="lazy"><div class="portal-contact-inner"><div><span class="portal-kicker">Get in touch</span><h2>We’re here to help</h2><p class="portal-lead">Contact the property with questions about your stay.</p><p class="portal-lead">${portal.contactEmail?`<a href="mailto:${esc(portal.contactEmail)}">${esc(portal.contactEmail)}</a>`:''}${portal.contactEmail&&portal.contactPhone?' · ':''}${portal.contactPhone?`<a href="tel:${esc(portal.contactPhone)}">${esc(portal.contactPhone)}</a>`:''}</p><p class="portal-lead">${esc(portal.address||db.address||'')}</p></div><div><span class="portal-kicker">Plan your visit</span><h2>We look forward to welcoming you</h2><p class="portal-lead">Check-in ${esc(portal.checkinTime)} · Check-out ${esc(portal.checkoutTime)}</p><button class="btn" type="button" style="background:${color}" onclick="scrollPortalTo('portal-booking')">Request a stay</button></div></div></section>
+        <section class="portal-contact" id="portal-contact"><img class="portal-contact-bg" src="${esc(coverUrl)}" alt="" loading="lazy"><div class="portal-contact-inner"><div><span class="portal-kicker">Get in touch</span><h2>We’re here to help</h2><p class="portal-lead">Contact the property with questions about your stay.</p><p class="portal-lead">${portal.contactEmail?`<a href="mailto:${esc(portal.contactEmail)}">${esc(portal.contactEmail)}</a>`:''}${portal.contactEmail&&portal.contactPhone?' · ':''}${portal.contactPhone?`<a href="tel:${esc(portal.contactPhone)}">${esc(portal.contactPhone)}</a>`:''}</p><p class="portal-lead">${esc(portal.address||db.address||'')}</p></div><div><span class="portal-kicker">Plan your visit</span><h2>We look forward to welcoming you</h2><p class="portal-lead">Check-in ${esc(portal.checkinTime)} · Check-out ${esc(portal.checkoutTime)}</p>${contactBookingButton}</div></div></section>
         <footer class="portal-footer"><span>${esc(portal.brandName)}</span> · <a href="#portal-top">Back to top</a></footer>
+        <div id="guestAssistantMount">${assistantMarkup}</div>
       </div>`;
-      $('#portalBookingForm').addEventListener('submit',submitPortalBooking);
-      ['portalCheckin','portalCheckout'].forEach(id=>$('#'+id).addEventListener('change',updatePortalBookingRooms));
-      $('#portalRoom').addEventListener('change',updatePortalBookingEstimate);
-      $('#portalSearchIn').addEventListener('change',updatePortalSearchMinimums);
+      if(bookingEnabled){
+        $('#portalBookingForm').addEventListener('submit',submitPortalBooking);
+        ['portalCheckin','portalCheckout'].forEach(id=>$('#'+id).addEventListener('change',updatePortalBookingRooms));
+        $('#portalRoom').addEventListener('change',updatePortalBookingEstimate);
+        $('#portalSearchIn').addEventListener('change',updatePortalSearchMinimums);
+      }
       $('#portalMenuToggle').addEventListener('click',togglePortalMenu);
+      $('#guestAccountOpen')?.addEventListener('click',openGuestAccount);
+      $('#guestAccountClose')?.addEventListener('click',closeGuestAccount);
+      $('#guestAccountModal')?.addEventListener('click',event=>{if(event.target===event.currentTarget)closeGuestAccount()});
+      $('#guestAccountModal')?.addEventListener('keydown',handleGuestAccountModalKeydown);
+      $('#guestAccountStartForm')?.addEventListener('submit',startGuestAccountVerification);
+      $('#guestAccountVerifyForm')?.addEventListener('submit',verifyGuestAccountCode);
+      $('#guestAccountChangeEmail')?.addEventListener('click',changeGuestAccountEmail);
+      $('#guestAccountProfileForm')?.addEventListener('submit',saveGuestAccountProfile);
+      $('#guestAccountSignOut')?.addEventListener('click',signOutGuestAccount);
+      $('#guestAssistantForm')?.addEventListener('submit',submitGuestAssistantQuestion);
       $$('#portalNavigation a').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();scrollPortalTo(link.getAttribute('href').slice(1));closePortalMenu()}));
       $$('[data-book-room]').forEach(button=>button.addEventListener('click',()=>{
         $('#portal-booking').scrollIntoView({behavior:'smooth'});
@@ -3837,6 +4055,272 @@
         else toast('That room is not available for the selected dates');
       }));
       updatePortalBookingRooms();
+    }
+    function guestAccountBookingDate(value){
+      const raw=String(value||'').trim();
+      const date=/^\d{4}-\d{2}-\d{2}$/.test(raw)?new Date(`${raw}T12:00:00`):new Date(raw);
+      return Number.isNaN(date.getTime())?'Date unavailable':new Intl.DateTimeFormat('en-NG',{day:'numeric',month:'short',year:'numeric'}).format(date);
+    }
+    function renderGuestAccountMarkup(){
+      const state=guestAccountState;
+      let content='';
+      if(state.stage==='signedIn'&&state.profile){
+        const bookings=state.bookings.length?`<div class="portal-account-bookings">${state.bookings.map(booking=>`<article class="portal-account-booking"><strong>${esc(booking.hotel)} · ${booking.room?`Room ${esc(booking.room)}`:'Booking'}</strong><div class="portal-account-booking-meta"><span>${esc(guestAccountBookingDate(booking.checkin))} to ${esc(guestAccountBookingDate(booking.checkout))}</span><span>${esc(booking.status)}</span>${booking.paymentStatus?`<span>Payment: ${esc(booking.paymentStatus)}</span>`:''}</div></article>`).join('')}</div>`:'<p class="portal-lead">No bookings are linked to this email across this hotel group yet.</p>';
+        content=`<form id="guestAccountProfileForm"><div class="form-grid">
+          <div class="field"><label for="guestAccountName">Full name</label><input id="guestAccountName" autocomplete="name" maxlength="120" value="${esc(state.profile.name)}" required></div>
+          <div class="field"><label for="guestAccountEmail">Verified email</label><input id="guestAccountEmail" type="email" value="${esc(state.profile.email)}" readonly></div>
+          <div class="field"><label for="guestAccountPhone">Phone</label><input id="guestAccountPhone" type="tel" autocomplete="tel" maxlength="40" value="${esc(state.profile.phone||'')}"></div>
+        </div><div class="portal-account-actions"><button class="btn" type="submit"${state.busy?' disabled':''}>${state.busy?'Saving…':'Save profile'}</button><button class="btn btn-secondary" id="guestAccountSignOut" type="button"${state.busy?' disabled':''}>Sign out</button></div></form>
+        <h3 style="margin:24px 0 6px">Your booking history</h3>${bookings}`;
+      }else if(state.stage==='verify'){
+        content=`<p class="portal-lead">Enter the 6-digit code sent to <strong>${esc(state.email)}</strong>. It expires in five minutes.</p>
+          <form id="guestAccountVerifyForm"><div class="field"><label for="guestAccountCode">Verification code</label><input id="guestAccountCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required${state.busy?' disabled':''}></div>
+          <div class="portal-account-actions"><button class="btn" type="submit"${state.busy?' disabled':''}>${state.busy?'Verifying…':'Verify email'}</button><button class="btn btn-secondary" id="guestAccountChangeEmail" type="button">Change email</button></div></form>`;
+      }else if(state.stage==='loading'||state.stage==='sending'){
+        content=`<p class="portal-lead">${state.stage==='loading'?'Loading your guest account…':'Sending your verification code…'}</p>`;
+      }else{
+        content=`<p class="portal-lead">Create an account or sign in with a one-time email code. Your profile and booking history work across hotels managed by this hotel group.</p>
+          <form id="guestAccountStartForm"><div class="form-grid">
+            <div class="field"><label for="guestAccountStartEmail">Email address</label><input id="guestAccountStartEmail" type="email" autocomplete="email" maxlength="254" value="${esc(state.email)}" required${state.busy?' disabled':''}></div>
+            <div class="field"><label for="guestAccountStartName">Full name (new account)</label><input id="guestAccountStartName" autocomplete="name" maxlength="120" value="${esc(state.name)}"${state.busy?' disabled':''}></div>
+            <div class="field"><label for="guestAccountStartPhone">Phone (optional)</label><input id="guestAccountStartPhone" type="tel" autocomplete="tel" maxlength="40" value="${esc(state.phone)}"${state.busy?' disabled':''}></div>
+          </div><div class="portal-account-actions"><button class="btn" type="submit"${state.busy?' disabled':''}>${state.busy?'Sending code…':'Continue with email'}</button></div></form>`;
+      }
+      return `<div class="guest-account-modal" id="guestAccountModal" role="presentation" aria-hidden="${guestAccountModalOpen?'false':'true'}"${guestAccountModalOpen?'':' hidden'}><section class="guest-account-dialog" role="dialog" aria-modal="true" aria-labelledby="guestAccountTitle" tabindex="-1"><header class="guest-account-dialog-header"><div><span class="portal-kicker">Your stay</span><h2 id="guestAccountTitle">Guest account</h2></div><button class="guest-account-dialog-close" id="guestAccountClose" type="button" aria-label="Close guest account">×</button></header><div class="guest-account-dialog-content"><div class="portal-booking-card">${state.message?`<div class="portal-account-feedback" role="status">${esc(state.message)}</div>`:''}${content}</div></div></section></div>`;
+    }
+    function openGuestAccount(){
+      const modal=$('#guestAccountModal');
+      if(!modal)return;
+      guestAccountModalOpen=true;
+      modal.hidden=false;
+      modal.setAttribute('aria-hidden','false');
+      document.body.classList.add('guest-account-modal-open');
+      requestAnimationFrame(()=>$('#guestAccountClose')?.focus());
+    }
+    function closeGuestAccount(){
+      guestAccountModalOpen=false;
+      const modal=$('#guestAccountModal');
+      if(modal){modal.hidden=true;modal.setAttribute('aria-hidden','true')}
+      document.body.classList.remove('guest-account-modal-open');
+      $('#guestAccountOpen')?.focus();
+    }
+    function handleGuestAccountModalKeydown(event){
+      if(event.key==='Escape'){event.preventDefault();closeGuestAccount();return}
+      if(event.key!=='Tab')return;
+      const modal=event.currentTarget;
+      const focusable=[...modal.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(element=>!element.hidden);
+      if(!focusable.length){event.preventDefault();return}
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+    }
+    function guestAccountStorageKey(scope){
+      return `hotelHubGuestToken:${String(scope||'')}`;
+    }
+    function resetGuestAccountState(){
+      Object.assign(guestAccountState,{stage:'signedOut',busy:false,email:'',name:'',phone:'',challengeId:'',profile:null,bookings:[],message:''});
+    }
+    async function restoreGuestAccount(slug,scope){
+      if(!scope)return;
+      const token=sessionStorage.getItem(guestAccountStorageKey(scope));
+      if(!token)return;
+      guestAccountState.stage='loading';
+      guestAccountState.busy=true;
+      renderGuestPortal();
+      try{
+        const response=await postToAppsScript('guestAccount',{operation:'load',slug,guestToken:token});
+        if(db.guestAccountScope!==scope)return;
+        if(response.success){
+          guestAccountState.stage='signedIn';
+          guestAccountState.profile=response.profile;
+          guestAccountState.bookings=Array.isArray(response.bookings)?response.bookings:[];
+          guestAccountState.email=response.profile.email;
+        }else{
+          if((response.message||'').toLowerCase().includes('expired'))sessionStorage.removeItem(guestAccountStorageKey(scope));
+          resetGuestAccountState();
+          guestAccountState.message=response.message||'Guest account could not be loaded.';
+        }
+      }catch(error){
+        if(db.guestAccountScope!==scope)return;
+        console.error('Guest account could not be restored.',error);
+        resetGuestAccountState();
+        guestAccountState.message='Guest account could not be loaded. Please try again.';
+      }
+      if(db.guestAccountScope===scope){
+        guestAccountState.busy=false;
+        renderGuestPortal();
+      }
+    }
+    async function startGuestAccountVerification(event){
+      event.preventDefault();
+      if(guestAccountState.busy)return;
+      guestAccountState.email=$('#guestAccountStartEmail').value.trim().toLowerCase();
+      guestAccountState.name=$('#guestAccountStartName').value.trim();
+      guestAccountState.phone=$('#guestAccountStartPhone').value.trim();
+      guestAccountState.stage='sending';
+      guestAccountState.busy=true;
+      guestAccountState.message='';
+      const scope=db.guestAccountScope,slug=db.portal.slug;
+      renderGuestPortal();
+      try{
+        const response=await postToAppsScript('guestAccount',{
+          operation:'start',slug:slug,email:guestAccountState.email,
+          name:guestAccountState.name,phone:guestAccountState.phone
+        });
+        if(db.guestAccountScope!==scope)return;
+        if(response.success){
+          guestAccountState.challengeId=response.challengeId;
+          guestAccountState.stage='verify';
+          guestAccountState.message='We sent a verification code to your email.';
+        }else{
+          guestAccountState.stage='signedOut';
+          guestAccountState.message=response.message||'Could not send a verification code.';
+        }
+      }catch(error){
+        if(db.guestAccountScope!==scope)return;
+        console.error('Guest account verification could not start.',error);
+        guestAccountState.stage='signedOut';
+        guestAccountState.message='Could not send a verification code. Please try again.';
+      }
+      guestAccountState.busy=false;
+      renderGuestPortal();
+    }
+    async function verifyGuestAccountCode(event){
+      event.preventDefault();
+      if(guestAccountState.busy)return;
+      const code=$('#guestAccountCode').value.trim();
+      guestAccountState.busy=true;
+      guestAccountState.message='';
+      const scope=db.guestAccountScope;
+      renderGuestPortal();
+      try{
+        const response=await postToAppsScript('guestAccount',{
+          operation:'verify',slug:db.portal.slug,challengeId:guestAccountState.challengeId,
+          code,name:guestAccountState.name,phone:guestAccountState.phone
+        });
+        if(db.guestAccountScope!==scope)return;
+        if(response.success&&response.guestToken&&response.guestAccountScope===db.guestAccountScope){
+          sessionStorage.setItem(guestAccountStorageKey(db.guestAccountScope),response.guestToken);
+          guestAccountState.stage='signedIn';
+          guestAccountState.profile=response.profile;
+          guestAccountState.bookings=Array.isArray(response.bookings)?response.bookings:[];
+          guestAccountState.email=response.profile.email;
+          guestAccountState.message=response.notificationWarning
+            ?'Your email is verified and your guest account is ready. '+response.notificationWarning
+            :'Your email is verified. Your guest account is ready.';
+        }else{
+          guestAccountState.message=response.message||(response.success?'Could not confirm the hotel group for this account.':'Verification failed.');
+        }
+      }catch(error){
+        if(db.guestAccountScope!==scope)return;
+        console.error('Guest account verification failed.',error);
+        guestAccountState.message='Could not verify your email. Please try again.';
+      }
+      guestAccountState.busy=false;
+      renderGuestPortal();
+    }
+    async function saveGuestAccountProfile(event){
+      event.preventDefault();
+      if(guestAccountState.busy)return;
+      const token=sessionStorage.getItem(guestAccountStorageKey(db.guestAccountScope));
+      const name=$('#guestAccountName').value.trim(),phone=$('#guestAccountPhone').value.trim();
+      const scope=db.guestAccountScope,slug=db.portal.slug;
+      guestAccountState.busy=true;
+      guestAccountState.message='';
+      renderGuestPortal();
+      try{
+        const response=await postToAppsScript('guestAccount',{
+          operation:'save',slug:slug,guestToken:token,name:name,phone:phone
+        });
+        if(db.guestAccountScope!==scope)return;
+        if(response.success){
+          guestAccountState.profile=response.profile;
+          guestAccountState.bookings=Array.isArray(response.bookings)?response.bookings:[];
+          guestAccountState.message='Your profile has been saved.';
+        }else guestAccountState.message=response.message||'Could not save your profile.';
+      }catch(error){
+        if(db.guestAccountScope!==scope)return;
+        console.error('Guest account profile could not be saved.',error);
+        guestAccountState.message='Could not save your profile. Please try again.';
+      }
+      guestAccountState.busy=false;
+      renderGuestPortal();
+    }
+    async function signOutGuestAccount(){
+      const scope=db.guestAccountScope,slug=db.portal.slug;
+      const key=guestAccountStorageKey(scope),token=sessionStorage.getItem(key);
+      sessionStorage.removeItem(key);
+      resetGuestAccountState();
+      guestAccountState.message='You have signed out of your guest account.';
+      renderGuestPortal();
+      if(token){
+        const response=await postToAppsScript('guestAccount',{operation:'signout',slug,guestToken:token});
+        if(!response.success)toast('You are signed out on this device, but the server session could not be revoked.');
+      }
+    }
+    function changeGuestAccountEmail(){
+      guestAccountState.stage='signedOut';
+      guestAccountState.challengeId='';
+      guestAccountState.message='';
+      renderGuestPortal();
+    }
+    function renderGuestAssistantMarkup(portal){
+      const messages=guestAssistantState.messages;
+      const hasUserMessages=messages.some(message=>message.role==='user');
+      return `<div class="assistant-widget">
+        ${guestAssistantState.open?`<section class="assistant-panel" role="dialog" aria-label="Ask ${esc(portal.brandName)}">
+          <header class="assistant-header"><div><strong>Ask ${esc(portal.brandName)}</strong><small>Guest information assistant</small></div><button class="assistant-close" type="button" aria-label="Close assistant" onclick="toggleGuestAssistant()">×</button></header>
+          <div class="assistant-messages" id="guestAssistantMessages" aria-live="polite">${messages.map(message=>`<div class="assistant-message ${message.role==='user'?'user':''}">${esc(message.text)}</div>`).join('')}${guestAssistantState.busy?'<div class="assistant-typing" role="status" aria-label="Hotel assistant is typing"><span></span><span></span><span></span></div>':''}</div>
+          ${db.assistantConfigured&&!hasUserMessages?renderAssistantSuggestions(['What amenities does the hotel offer?','What are the check-in and check-out times?','What room types and rates are available?'],'guestAssistantQuestion'):''}
+          ${db.assistantConfigured?`<form class="assistant-form" id="guestAssistantForm"><input id="guestAssistantQuestion" maxlength="500" placeholder="Ask a question..." aria-label="Ask the hotel a question" required${guestAssistantState.busy?' disabled':''}><button class="btn" type="submit"${guestAssistantState.busy?' disabled':''}>${guestAssistantState.busy?'…':'Ask'}</button></form>`:'<p class="assistant-disclaimer">The hotel assistant is not configured yet. Please use the hotel contact details.</p>'}
+        </section>`:''}
+        <button class="assistant-launcher" type="button" aria-expanded="${guestAssistantState.open}" onclick="toggleGuestAssistant()">Ask ${esc(portal.brandName)}</button>
+      </div>`;
+    }
+    function toggleGuestAssistant(){
+      guestAssistantState.open=!guestAssistantState.open;
+      if(guestAssistantState.open&&!guestAssistantState.messages.length){
+        guestAssistantState.messages.push({role:'assistant',text:`Hi! Ask about ${db.portal.brandName}'s rooms, amenities, policies, or contact details.`});
+      }
+      renderGuestAssistantWidget();
+      if(guestAssistantState.open)$('#guestAssistantQuestion')?.focus();
+    }
+    function renderGuestAssistantWidget(){
+      const mount=$('#guestAssistantMount');
+      if(!mount||!db.assistantEnabled)return;
+      mount.innerHTML=renderGuestAssistantMarkup(db.portal);
+      const messagesElement=$('#guestAssistantMessages');
+      if(messagesElement)messagesElement.scrollTop=messagesElement.scrollHeight;
+      $('#guestAssistantForm')?.addEventListener('submit',submitGuestAssistantQuestion);
+      bindAssistantSuggestions(mount);
+    }
+    async function submitGuestAssistantQuestion(event){
+      event.preventDefault();
+      if(guestAssistantState.busy)return;
+      const question=$('#guestAssistantQuestion').value.trim();
+      const slug=String(db.portal?.slug||'');
+      if(!question||!slug)return;
+      guestAssistantState.messages.push({role:'user',text:question});
+      guestAssistantState.busy=true;
+      renderGuestAssistantWidget();
+      try{
+        const response=await postToAppsScript('assistantChat',{
+          mode:'guest',
+          slug:slug,
+          question:question,
+          history:assistantHistoryForRequest(guestAssistantState.messages.slice(0,-1))
+        });
+        if(guestAssistantSlug!==slug)return;
+        guestAssistantState.messages.push({
+          role:'assistant',
+          text:response.success?response.answer:(response.message||'The assistant could not respond. Please try again.')
+        });
+      }finally{
+        if(guestAssistantSlug===slug){
+          guestAssistantState.busy=false;
+          renderGuestAssistantWidget();
+        }
+      }
     }
     function updatePortalBookingRooms(){
       const select=$('#portalRoom');if(!select)return;
@@ -3858,6 +4342,7 @@
     }
     async function submitPortalBooking(event){
       event.preventDefault();
+      if(db.bookingRequestsEnabled!==true)return toast('Online booking requests are not available for this hotel. Please contact the hotel directly.');
       const guest=$('#portalGuestName').value.trim(),email=$('#portalGuestEmail').value.trim().toLowerCase();
       const phone=$('#portalGuestPhone').value.trim(),checkin=$('#portalCheckin').value,checkout=$('#portalCheckout').value;
       const adults=Number($('#portalAdults').value),children=Number($('#portalChildren').value),room=portalAvailableRooms(checkin,checkout).find(item=>sameRoomNumber(item.number,$('#portalRoom').value));
@@ -3879,6 +4364,14 @@
       notificationWarning=response.notificationWarning||'';
       addGuestFromReservation(reservation);
       db.reservations.unshift(reservation);
+      if(guestAccountState.stage==='signedIn'&&guestAccountState.profile?.email===email){
+        guestAccountState.bookings.unshift({
+          id:reservation.id,hotel:db.portal.brandName,room:room.number,
+          checkin:checkin,checkout:checkout,status:reservation.status,
+          paymentStatus:reservation.paymentStatus,amount:reservation.amount
+        });
+        guestAccountState.bookings=guestAccountState.bookings.slice(0,100);
+      }
       portalBookingSubmitted=true;
       portalBookingMessage=`Thanks, ${guest}. Your request for room ${room.number} has been sent to ${db.portal.brandName}. Reference: ${reservation.id}. No payment has been taken; the hotel will contact you to confirm.${notificationWarning?` ${notificationWarning}`:''}`;
       renderGuestPortal();
