@@ -1345,6 +1345,22 @@
         policies:'Check-in from 2:00 PM. Check-out by 11:00 AM. Our team will confirm your booking request shortly.'
       };
     }
+    function portalTimeLabel(value,fallback){
+      const raw=String(value||'').trim();
+      const match=raw.match(/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
+      if(match){
+        const hours=Number(match[1]),minutes=Number(match[2]);
+        return hours<=23&&minutes<=59?`${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}`:fallback;
+      }
+      if(!/^\d{4}-\d{2}-\d{2}T/.test(raw))return fallback;
+      const date=new Date(raw);
+      if(Number.isNaN(date.getTime()))return fallback;
+      const timezone=String(db?.timezone||'').trim();
+      const options={hour:'2-digit',minute:'2-digit',hourCycle:'h23'};
+      if(timezone&&timezone!=='Local time')options.timeZone=timezone;
+      try{return new Intl.DateTimeFormat('en-GB',options).format(date)}
+      catch(error){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date)}
+    }
     function ensureDbCollections() {
       if(!Array.isArray(db.housekeepingTasks))db.housekeepingTasks=[];
       if(!Array.isArray(db.staffMessages))db.staffMessages=[];
@@ -3828,8 +3844,8 @@
             <div class="field"><label for="portalEmail">Guest contact email</label><input id="portalEmail" type="email" value="${esc(portal.contactEmail||'')}"></div>
             <div class="field"><label for="portalPhone">Guest contact phone</label><input id="portalPhone" type="tel" value="${esc(portal.contactPhone||'')}"></div>
             <div class="field full"><label for="portalAddress">Property address</label><input id="portalAddress" value="${esc(portal.address||'')}"></div>
-            <div class="field"><label for="portalCheckinTime">Check-in time</label><input id="portalCheckinTime" type="time" value="${esc(portal.checkinTime||'14:00')}"></div>
-            <div class="field"><label for="portalCheckoutTime">Check-out time</label><input id="portalCheckoutTime" type="time" value="${esc(portal.checkoutTime||'11:00')}"></div>
+            <div class="field"><label for="portalCheckinTime">Check-in time</label><input id="portalCheckinTime" type="time" value="${esc(portalTimeLabel(portal.checkinTime,'14:00'))}"></div>
+            <div class="field"><label for="portalCheckoutTime">Check-out time</label><input id="portalCheckoutTime" type="time" value="${esc(portalTimeLabel(portal.checkoutTime,'11:00'))}"></div>
             <div class="field full"><label for="portalAmenities">Amenities (comma separated)</label><textarea id="portalAmenities" rows="2">${esc(portal.amenities||'')}</textarea></div>
             <div class="field full"><label for="portalPolicies">Booking and stay policies</label><textarea id="portalPolicies" rows="3">${esc(portal.policies||'')}</textarea></div>
             <div class="field full"><label style="display:flex;align-items:center;gap:9px"><input id="portalPublished" type="checkbox"${portal.published?' checked':''} style="width:auto"> Mark portal as published</label></div>
@@ -3951,6 +3967,7 @@
     function renderGuestPortal(){
       ensureDbCollections();
       const portal=db.portal,color=safePortalColor(portal.brandColor);
+      const checkinTime=portalTimeLabel(portal.checkinTime,'14:00'),checkoutTime=portalTimeLabel(portal.checkoutTime,'11:00');
       const bookingEnabled=db.bookingRequestsEnabled===true;
       if(guestAssistantSlug!==portal.slug){
         guestAssistantSlug=portal.slug;
@@ -4010,8 +4027,8 @@
           ${availabilityMarkup}
         </div>
         <section class="portal-stay-facts" aria-label="Important stay information">
-          <div class="portal-stay-fact"><span>Check-in</span><strong>From ${esc(portal.checkinTime||'14:00')}</strong></div>
-          <div class="portal-stay-fact"><span>Check-out</span><strong>By ${esc(portal.checkoutTime||'11:00')}</strong></div>
+          <div class="portal-stay-fact"><span>Check-in</span><strong>From ${esc(checkinTime)}</strong></div>
+          <div class="portal-stay-fact"><span>Check-out</span><strong>By ${esc(checkoutTime)}</strong></div>
           <div class="portal-stay-fact"><span>Booking</span><strong>${esc(bookingFact)}</strong></div>
         </section>
         <section class="portal-section portal-about" id="portal-about">
@@ -4023,8 +4040,8 @@
         <section class="portal-section portal-amenities-section" id="portal-amenities"><div class="portal-section-heading"><span class="portal-kicker">Services & facilities</span><h2>Comfort throughout your stay</h2><p class="portal-lead">Explore the amenities and services configured by the property.</p></div><div class="portal-amenities">${amenities.length?amenities.map(item=>`<span class="portal-amenity">${esc(item)}</span>`).join(''):'<span class="muted">Contact the hotel for amenity details.</span>'}</div></section>
         ${bookingSectionMarkup}
         ${guestAccountMarkup}
-        <section class="portal-section" id="portal-policies"><span class="portal-kicker">A few details</span><h2>Before your stay</h2><p class="portal-lead">Check-in: ${esc(portal.checkinTime)} · Check-out: ${esc(portal.checkoutTime)}</p><div class="portal-policy">${esc(portal.policies||'Please contact the property for booking and stay policies.')}</div></section>
-        <section class="portal-contact" id="portal-contact"><img class="portal-contact-bg" src="${esc(coverUrl)}" alt="" loading="lazy"><div class="portal-contact-inner"><div><span class="portal-kicker">Get in touch</span><h2>We’re here to help</h2><p class="portal-lead">Contact the property with questions about your stay.</p><p class="portal-lead">${portal.contactEmail?`<a href="mailto:${esc(portal.contactEmail)}">${esc(portal.contactEmail)}</a>`:''}${portal.contactEmail&&portal.contactPhone?' · ':''}${portal.contactPhone?`<a href="tel:${esc(portal.contactPhone)}">${esc(portal.contactPhone)}</a>`:''}</p><p class="portal-lead">${esc(portal.address||db.address||'')}</p></div><div><span class="portal-kicker">Plan your visit</span><h2>We look forward to welcoming you</h2><p class="portal-lead">Check-in ${esc(portal.checkinTime)} · Check-out ${esc(portal.checkoutTime)}</p>${contactBookingButton}</div></div></section>
+        <section class="portal-section" id="portal-policies"><span class="portal-kicker">A few details</span><h2>Before your stay</h2><p class="portal-lead">Check-in: ${esc(checkinTime)} · Check-out: ${esc(checkoutTime)}</p><div class="portal-policy">${esc(portal.policies||'Please contact the property for booking and stay policies.')}</div></section>
+        <section class="portal-contact" id="portal-contact"><img class="portal-contact-bg" src="${esc(coverUrl)}" alt="" loading="lazy"><div class="portal-contact-inner"><div><span class="portal-kicker">Get in touch</span><h2>We’re here to help</h2><p class="portal-lead">Contact the property with questions about your stay.</p><p class="portal-lead">${portal.contactEmail?`<a href="mailto:${esc(portal.contactEmail)}">${esc(portal.contactEmail)}</a>`:''}${portal.contactEmail&&portal.contactPhone?' · ':''}${portal.contactPhone?`<a href="tel:${esc(portal.contactPhone)}">${esc(portal.contactPhone)}</a>`:''}</p><p class="portal-lead">${esc(portal.address||db.address||'')}</p></div><div><span class="portal-kicker">Plan your visit</span><h2>We look forward to welcoming you</h2><p class="portal-lead">Check-in ${esc(checkinTime)} · Check-out ${esc(checkoutTime)}</p>${contactBookingButton}</div></div></section>
         <footer class="portal-footer"><span>${esc(portal.brandName)}</span> · <a href="#portal-top">Back to top</a></footer>
         <div id="guestAssistantMount">${assistantMarkup}</div>
       </div>`;
@@ -4379,7 +4396,7 @@
     }
     function renderSettings(){
       if(!isHotelAdmin())return toast('Only the hotel administrator can update property settings');
-      $('#content').innerHTML=`<div class="card" style="max-width:760px"><div class="card-head"><span class="card-title">Property Settings</span></div><div class="form-grid"><div class="field"><label for="setName">Property name</label><input id="setName" value="${esc(db.propertyName)}"></div><div class="field"><label for="setCurrency">Currency</label><select id="setCurrency"><option${(db.currency||'NGN - Nigerian Naira').startsWith('NGN')?' selected':''}>NGN - Nigerian Naira</option><option${db.currency?.startsWith('USD')?' selected':''}>USD - US Dollar</option><option${db.currency?.startsWith('EUR')?' selected':''}>EUR - Euro</option><option${db.currency?.startsWith('GBP')?' selected':''}>GBP - Pound</option></select></div><div class="field"><label for="setCheckinTime">Check-in time</label><input id="setCheckinTime" type="time" value="${esc(db.portal.checkinTime||'14:00')}"></div><div class="field"><label for="setCheckoutTime">Check-out time</label><input id="setCheckoutTime" type="time" value="${esc(db.portal.checkoutTime||'11:00')}"></div><div class="field full"><label for="setAddress">Address</label><textarea id="setAddress" rows="3">${esc(db.address||'')}</textarea></div></div><div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn" onclick="saveSettings()">Save settings</button></div></div>`;
+      $('#content').innerHTML=`<div class="card" style="max-width:760px"><div class="card-head"><span class="card-title">Property Settings</span></div><div class="form-grid"><div class="field"><label for="setName">Property name</label><input id="setName" value="${esc(db.propertyName)}"></div><div class="field"><label for="setCurrency">Currency</label><select id="setCurrency"><option${(db.currency||'NGN - Nigerian Naira').startsWith('NGN')?' selected':''}>NGN - Nigerian Naira</option><option${db.currency?.startsWith('USD')?' selected':''}>USD - US Dollar</option><option${db.currency?.startsWith('EUR')?' selected':''}>EUR - Euro</option><option${db.currency?.startsWith('GBP')?' selected':''}>GBP - Pound</option></select></div><div class="field"><label for="setCheckinTime">Check-in time</label><input id="setCheckinTime" type="time" value="${esc(portalTimeLabel(db.portal.checkinTime,'14:00'))}"></div><div class="field"><label for="setCheckoutTime">Check-out time</label><input id="setCheckoutTime" type="time" value="${esc(portalTimeLabel(db.portal.checkoutTime,'11:00'))}"></div><div class="field full"><label for="setAddress">Address</label><textarea id="setAddress" rows="3">${esc(db.address||'')}</textarea></div></div><div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn" onclick="saveSettings()">Save settings</button></div></div>`;
     }
     async function saveSettings(){
       if(!isHotelAdmin())return toast('Only the hotel administrator can update property settings');

@@ -987,6 +987,11 @@ function handleWorkspaceSave(parameters) {
   const hotelName = String(data.propertyName || account.hotel);
   const spreadsheetId = getAccountSpreadsheetId(account.row, account.email, hotelName);
   const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+  if (data.portal) {
+    const timeZone = spreadsheet.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
+    data.portal.checkinTime = normalizePortalTime(data.portal.checkinTime, timeZone) || '14:00';
+    data.portal.checkoutTime = normalizePortalTime(data.portal.checkoutTime, timeZone) || '11:00';
+  }
   const dataSheet = getWorkspaceDataSheet(spreadsheet);
   const tenant = listWorkspaceTenants(dataSheet).find(function (item) { return item.id === tenantId; });
   if (!tenant) return jsonResponse({ success: false, message: 'That hotel workspace does not belong to this account.' });
@@ -2687,7 +2692,67 @@ function readWorkspaceData(sheet, tenantId) {
       foundData = true;
     }
   });
+  if (data.portal) {
+    const timeZone = spreadsheet.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
+    const rawCheckinTime = data.portal.checkinTime;
+    const rawCheckoutTime = data.portal.checkoutTime;
+    data.portal.checkinTime = normalizePortalTime(rawCheckinTime, timeZone) || '14:00';
+    data.portal.checkoutTime = normalizePortalTime(rawCheckoutTime, timeZone) || '11:00';
+    if (String(rawCheckinTime || '').trim() !== data.portal.checkinTime ||
+        String(rawCheckoutTime || '').trim() !== data.portal.checkoutTime) {
+      persistPortalTimeText(spreadsheet, tenantId, timeZone);
+    }
+  }
   return foundData ? data : null;
+}
+
+function persistPortalTimeText(spreadsheet, tenantId, timeZone) {
+  const lock = LockService.getScriptLock();
+  const releaseLock = !lock.hasLock();
+  if (releaseLock && !lock.tryLock(1000)) return;
+  try {
+    const sheet = spreadsheet.getSheetByName('Guest Portal');
+    if (!sheet || sheet.getLastRow() < 2) return;
+    const values = sheet.getRange(1, 1, sheet.getLastRow(), sheet.getLastColumn()).getValues();
+    const headers = values[0].map(workspaceFieldKey);
+    const tenantRowIndex = values.slice(1).findIndex(function (row) {
+      return String(row[0] || '') === String(tenantId);
+    });
+    if (tenantRowIndex < 0) return;
+    [
+      { field: 'checkinTime', fallback: '14:00' },
+      { field: 'checkoutTime', fallback: '11:00' }
+    ].forEach(function (item) {
+      const columnIndex = headers.indexOf(item.field);
+      if (columnIndex < 1) return;
+      const cell = sheet.getRange(tenantRowIndex + 2, columnIndex + 1);
+      const value = cell.getValue();
+      const normalized = normalizePortalTime(value, timeZone) || item.fallback;
+      if (value instanceof Date || String(value || '').trim() !== normalized) {
+        cell.setNumberFormat('@');
+        cell.setValue(normalized);
+      }
+    });
+  } finally {
+    if (releaseLock) lock.releaseLock();
+  }
+}
+
+function normalizePortalTime(value, timeZone) {
+  if (value instanceof Date) {
+    return isNaN(value.getTime()) ? '' : Utilities.formatDate(value, timeZone, 'HH:mm');
+  }
+  const raw = String(value || '').trim();
+  const timeMatch = raw.match(/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
+  if (timeMatch) {
+    const hours = Number(timeMatch[1]);
+    const minutes = Number(timeMatch[2]);
+    if (hours > 23 || minutes > 59) return '';
+    return ('0' + hours).slice(-2) + ':' + ('0' + minutes).slice(-2);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}T/.test(raw)) return '';
+  const date = new Date(raw);
+  return isNaN(date.getTime()) ? '' : Utilities.formatDate(date, timeZone, 'HH:mm');
 }
 
 function readWorkspaceDataForAccount(sheet, tenantId, account, workspaceData) {
@@ -2865,6 +2930,7 @@ function writeWorkspaceTables(spreadsheet, tenantId, data, hotel) {
 
 function rewriteWorkspaceTable(spreadsheet, tenantId, tabName, defaultFields, records) {
   const sheet = getOrCreateWorkspaceTab(spreadsheet, tabName, defaultFields);
+  const timeZone = spreadsheet.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
   const lastRow = sheet.getLastRow();
   const lastColumn = Math.max(sheet.getLastColumn(), 1);
   const existing = lastRow ? sheet.getRange(1, 1, lastRow, lastColumn).getValues() : [];
@@ -2894,16 +2960,22 @@ function rewriteWorkspaceTable(spreadsheet, tenantId, tabName, defaultFields, re
       const field = fields[index - 1];
       const oldIndex = oldFields.indexOf(field);
       if (oldIndex < 0) return '';
-      return encodeWorkspaceCell(decodeWorkspaceCell(row[oldIndex], field), field);
+      return encodeWorkspaceCell(decodeWorkspaceCell(row[oldIndex], field), field, timeZone);
     }));
   });
   records.forEach(function (record) {
     rows.push([String(tenantId)].concat(fields.map(function (field) {
-      return encodeWorkspaceCell(record[field], field);
+      return encodeWorkspaceCell(record[field], field, timeZone);
     })));
   });
   sheet.clearContents();
   sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  if (tabName === 'Guest Portal') {
+    ['checkinTime', 'checkoutTime'].forEach(function (field) {
+      const fieldIndex = fields.indexOf(field);
+      if (fieldIndex >= 0) sheet.getRange(2, fieldIndex + 2, Math.max(rows.length, 1), 1).setNumberFormat('@');
+    });
+  }
   if (rows.length) sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
   formatWorkspaceSheet(sheet, headers);
 }
@@ -2951,8 +3023,11 @@ function workspaceFieldKey(header) {
   return key || label;
 }
 
-function encodeWorkspaceCell(value, field) {
+function encodeWorkspaceCell(value, field, timeZone) {
   if (value === undefined || value === null) return '';
+  if (field === 'checkinTime' || field === 'checkoutTime') {
+    return normalizePortalTime(value, timeZone || Session.getScriptTimeZone());
+  }
   if (WORKSPACE_BOOLEAN_FIELDS[field]) {
     return value === true || ['true', 'yes', '1'].indexOf(String(value).trim().toLowerCase()) >= 0 ? 'Yes' : 'No';
   }
