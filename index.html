@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HotelHub - Hotel Management SaaS</title>
+  <title>Clasten Stay - Hotel Management SaaS</title>
+  <link rel="icon" type="image/png" href="logo%202.png">
   <style>
     :root {
       --primary:#2563eb; --primary-dark:#1d4ed8; --ink:#172033; --muted:#667085;
@@ -38,6 +39,18 @@
     .profile { display:flex; align-items:center; gap:9px; border:0; background:transparent; }
     .avatar { width:38px; height:38px; border-radius:50%; object-fit:cover; background:#dbeafe; }
     .content { padding:24px 28px 40px; }
+    .guide-welcome { display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px;padding:14px 16px;border:1px solid #d5e0f1;border-radius:12px;background:#f3f7ff;color:#243b5a; }
+    .guide-welcome p { margin:4px 0 0;font-size:13px; }
+    .guide-welcome-actions { display:flex;align-items:center;gap:10px;flex:none; }
+    .guide-search { width:min(440px,100%);margin:8px 0 18px; }
+    .guide-topics { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+    .guide-topic { box-shadow:none; }
+    .guide-topic h3 { margin:0 0 6px;font-size:16px; }
+    .guide-topic p { margin:0;color:var(--muted);font-size:13px;line-height:1.55; }
+    .guide-topic h4 { margin:16px 0 7px;font-size:12px; }
+    .guide-topic ul,.guide-topic ol { margin:0;padding-left:20px;font-size:13px;line-height:1.7; }
+    .guide-topic .guide-plan-tip { margin-top:12px;padding:10px 12px;border-radius:9px;background:#f3f7ff;color:#334a6a; }
+    .guide-empty { grid-column:1/-1; }
     .cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
     .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); }
     .stat { display:flex; justify-content:space-between; align-items:flex-start; }
@@ -290,9 +303,11 @@
     .guest-account-modal { position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(12,11,9,.78);backdrop-filter:blur(3px); }
     .guest-account-dialog { width:min(760px,100%);max-height:min(90vh,900px);overflow:auto;background:#f8f6f1;box-shadow:0 24px 80px rgba(0,0,0,.32); }
     .guest-account-dialog-header { display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;background:#17140f;color:#fff; }
+    .guest-account-dialog-header-actions { display:flex;align-items:center;gap:10px; }
     .guest-account-dialog-header h2 { margin:4px 0 0;font-size:25px;font-weight:400; }
     .guest-account-dialog-header .portal-kicker { color:#e4c990; }
     .guest-account-dialog-close { flex:none;width:38px;height:38px;border:1px solid #756b5a;background:transparent;color:#fff;font-size:24px;line-height:1;cursor:pointer; }
+    .guest-account-signed-in { background:#e7f6ec!important;border-color:#b9ddc3!important;color:#21643a!important; }
     .guest-account-dialog-content { padding:24px; }
     .guest-account-dialog-content .portal-booking-card { max-width:none;padding:0;border:0;background:transparent;box-shadow:none; }
     .guest-account-dialog-content .portal-lead { margin-bottom:18px; }
@@ -301,6 +316,8 @@
       .guest-account-modal { padding:10px; }
       .guest-account-dialog { max-height:94vh; }
       .guest-account-dialog-header { padding:16px; }
+      .guest-account-dialog-header-actions { gap:6px; }
+      .guest-account-dialog-header-actions .btn { padding:8px;font-size:12px; }
       .guest-account-dialog-content { padding:18px; }
     }
     .guest-portal .portal-policy { color:#ded8cd;font:13px/1.85 Segoe UI,Arial,sans-serif; }
@@ -528,6 +545,45 @@
     .landing-footer { max-width:1180px; margin:auto; padding:26px 24px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; color:var(--muted); font-size:12px; }
     .landing-footer-links { display:flex; flex-wrap:wrap; gap:14px; }
     .landing-footer a { color:inherit; }
+    .landing { background:#0d1729; }
+    .landing-nav { background:rgba(13,23,40,.98); border-bottom:1px solid #263650; }
+    .landing-nav .brand { gap:4px; }
+    .landing-brand-logo { width:38px; height:38px; object-fit:cover; border-radius:10px; }
+    .brand-name-animated { display:inline-block; white-space:nowrap; vertical-align:bottom; }
+    .brand-name-animated::after { content:""; display:inline-block; width:1px; height:.9em; margin-left:1px; background:currentColor; vertical-align:-.1em; animation:brand-caret 700ms steps(1,end) infinite; }
+    .sidebar .brand { gap:4px; }
+    @keyframes brand-caret { 0%,49% { opacity:1; } 50%,100% { opacity:0; } }
+    @media(prefers-reduced-motion:reduce) { .brand-name-animated::after { animation:none; } }
+    .hero { min-height:min(760px,100svh); grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); background:#0d1729; }
+    .hero-image-panel { background:radial-gradient(circle at 85% 20%,rgba(39,123,255,.12),transparent 32%),linear-gradient(135deg,#101c31,#0d1729); }
+    .hero-image { display:none; }
+    .hero-image-panel::after { background:linear-gradient(90deg,rgba(13,23,41,.96),rgba(13,23,41,.34)); }
+    .hero-copy h1 { max-width:620px; font-size:clamp(46px,5vw,68px); letter-spacing:-3.2px; }
+    .hero-copy h1 span { color:#8fc8ff; }
+    .hero-copy p { color:#d0d8e7; }
+    .hero-actions .btn:not(.btn-secondary) { background:linear-gradient(135deg,#2c70d5,#2a86e8); color:#fff; box-shadow:0 10px 24px rgba(27,109,214,.24); }
+    .hero-actions .btn-secondary { border-color:#536783; }
+    .hero-video-panel { display:grid; place-items:center; padding:38px clamp(24px,4vw,62px); background:linear-gradient(135deg,#111e33,#09111f); }
+    .hero-video { display:none; }
+    .landing-product-screenshot { display:block; width:auto; height:auto; max-width:100%; max-height:min(660px,78svh); object-fit:contain; border:1px solid #31506f; border-radius:12px; box-shadow:0 30px 70px rgba(4,10,22,.45); }
+    .trust-strip { background:#111d31; border-color:#263650; }
+    .trust-stat { border-color:#263650; }
+    .trust-stat strong { color:#fff; }
+    .trust-stat span { color:#9eabc0; }
+    .product-section,.category-section,.tour-section,.how-section,.benefits-section,.audience-section,.pricing,.faq-section,.contact-section { background:#0d1729; }
+    .section-heading h2,.tour-copy h2,.benefits-heading h2,.audience-heading h2,.pricing-inner h2,.faq-inner h2,.contact-layout h2 { color:#f7f9fc; }
+    .section-heading p,.tour-copy p,.benefits-heading p,.audience-heading p,.tour-points li,.contact-layout p { color:#abb6c8; }
+    .product-card,.category-card,.how-card,.benefit-card,.audience-card,.plan,.contact-form { background:#111e32; border-color:#293a54; color:#eef3fb; }
+    .product-card:hover { border-color:#3c78bd; box-shadow:0 14px 34px rgba(4,10,22,.28); }
+    .product-card p,.category-card li,.how-card p,.benefit-card p,.audience-card p,.plan ul { color:#abb6c8; }
+    .product-card h3,.category-card h3,.how-card h3,.benefit-card h3,.audience-card h3,.plan strong { color:#f7f9fc; }
+    .product-icon,.how-number { background:#172a48; color:#72b5ff; }
+    .category-card li { border-color:#263650; }
+    .tour-demo { background:#111e32; border-color:#293a54; box-shadow:0 22px 50px rgba(4,10,22,.32); }
+    .demo-window { border-color:#293a54; }
+    .demo-sidebar { background:#0a1322; }
+    .demo-content { background:#f8fafc; }
+    .landing-cta { background:linear-gradient(135deg,#1f67c4,#2f86e4); }
     @media(max-width:1180px) {
       .landing-menu-toggle { display:block; }
       .landing-nav-links { display:none;position:absolute;top:71px;left:0;transform:none;width:100%;padding:12px 20px;background:#10213f;border-bottom:1px solid rgba(255,255,255,.18);align-items:stretch;flex-direction:column; }
@@ -541,11 +597,15 @@
       .sidebar { transform:translateX(-100%); } .sidebar.open { transform:none; }
       .main { margin-left:0; width:100%; } .menu-toggle { display:grid; }
       .topbar { padding:0 16px; } .content { padding:18px 16px; }
+      .guide-topics { grid-template-columns:1fr; }
+      .guide-welcome { align-items:flex-start;flex-direction:column; }
+      .guide-welcome-actions { width:100%;justify-content:flex-start; }
       .grid-2 { grid-template-columns:1fr; } .tenant-select { max-width:130px; }
       .profile span { display:none; } .kanban { grid-template-columns:1fr 1fr; }
       .hero { min-height:0; grid-template-columns:1fr; }
-      .hero-image-panel { min-height:650px; padding:105px 24px 54px; }
-      .hero-video-panel { min-height:320px; }
+      .hero-image-panel { min-height:520px; padding:82px 24px 54px; }
+      .hero-video-panel { min-height:380px; }
+      .landing-product-screenshot { max-height:65svh; }
       .hero-copy h1 { font-size:clamp(46px,8vw,64px); }
       .landing-nav { padding:0 16px; }
       .pricing-grid { grid-template-columns:1fr; }
@@ -588,8 +648,8 @@
       .trust-inner { grid-template-columns:1fr 1fr; }
       .trust-stat { border-right:0; }
       .trust-stat strong { font-size:22px; }
-      .hero-image-panel { min-height:630px; padding:82px 18px 44px; }
-      .hero-video-panel { min-height:250px; }
+      .hero-image-panel { min-height:460px; padding:62px 18px 44px; }
+      .hero-video-panel { min-height:300px; padding:30px 18px; }
       .hero-copy h1 { font-size:clamp(42px,11vw,56px);letter-spacing:-2px; }
       .product-grid { grid-template-columns:1fr; }
       .audience-grid { grid-template-columns:1fr; }
@@ -650,25 +710,20 @@
 <body>
   <div id="landingView" class="landing hidden">
     <nav class="landing-nav">
-      <a class="brand brand-link" href="#landing-home" aria-label="HotelHub home" onclick="event.preventDefault();scrollToSection('landing-home')"><span class="brand-mark">H</span> HotelHub</a>
+      <a class="brand brand-link" href="#landing-home" aria-label="Clasten Stay home" onclick="event.preventDefault();scrollToSection('landing-home')"><img class="landing-brand-logo" src="logo 2.png" alt="Clasten Stay logo"><span class="brand-name-animated" aria-label="Clasten Stay">lasten Stay</span></a>
       <div class="landing-nav-links" id="landingNavLinks"><button onclick="scrollToSection('how-it-works')">How it works</button><button onclick="scrollToSection('product-tour')">Product</button><button onclick="scrollToSection('who-its-for')">Who it's for</button><button onclick="scrollToSection('pricing')">Pricing</button></div>
       <div class="landing-nav-actions"><button class="btn btn-secondary" onclick="showAuth('login')">Admin sign in</button><button class="btn btn-secondary nav-demo-btn" onclick="scrollToSection('contact')">Request demo</button><button class="btn" onclick="scrollToSection('pricing')">Subscribe</button><button class="btn btn-secondary nav-try-btn" onclick="showAuth('signup')">Start free trial</button><button class="landing-menu-toggle" id="landingMenuToggle" type="button" aria-controls="landingNavLinks" aria-expanded="false">Menu</button></div>
     </nav>
     <section class="hero" id="landing-home">
       <div class="hero-image-panel">
-        <!-- Change this src to use a different image on the left. -->
-        <img class="hero-image" src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&amp;fit=crop&amp;w=1600&amp;q=85" alt="">
         <div class="hero-copy">
-          <h1>Smarter hotel.<br><span>Higher revenue.</span></h1>
-          <p>An integrated hotel technology platform for operations, distribution, and intelligence — from reservations to reports.</p>
+          <h1>Everything your<br>hotel needs.<br><span>All in one place.</span></h1>
+          <p>Bring reservations, rooms, guests, housekeeping, and revenue together in one connected hotel workspace.</p>
           <div class="hero-actions"><button class="btn" onclick="showAuth('signup')">Start your 14-day trial</button><button class="btn btn-secondary" onclick="scrollToSection('pricing')">View plans</button><button class="btn btn-secondary" onclick="scrollToSection('product-tour')">Explore the product</button></div>
         </div>
       </div>
       <div class="hero-video-panel">
-        <video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" poster="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&amp;fit=crop&amp;w=1600&amp;q=85">
-          <!-- Replace hotel-hero.mp4 with the video file or URL for the right panel. -->
-          <source src="hotelhub.mp4" type="video/mp4">
-        </video>
+        <img class="landing-product-screenshot" src="landing-reference-screenshot.png" alt="Clasten Stay hotel dashboard">
       </div>
     </section>
     <section class="trust-strip">
@@ -686,11 +741,11 @@
           <h2>One clear view of your hotel day.</h2>
           <p>Keep reservations, room readiness, arrivals, and revenue visible to your team from a single workspace.</p>
           <ul class="tour-points"><li>Review arrivals and reservation statuses</li><li>See room availability and housekeeping status</li><li>Track invoices and daily property activity</li></ul>
-          <button class="btn" onclick="showAuth('signup')">Explore HotelHub</button>
+          <button class="btn" onclick="showAuth('signup')">Explore Clasten Stay</button>
         </div>
-        <div class="tour-demo" aria-label="Illustrative HotelHub dashboard preview">
+        <div class="tour-demo" aria-label="Illustrative Clasten Stay dashboard preview">
           <div class="demo-window">
-            <aside class="demo-sidebar"><strong>H HotelHub</strong><span>Dashboard</span><span>Reservations</span><span>Rooms</span><span>Guests</span><span>Housekeeping</span></aside>
+            <aside class="demo-sidebar"><strong>Clasten Stay</strong><span>Dashboard</span><span>Reservations</span><span>Rooms</span><span>Guests</span><span>Housekeeping</span></aside>
             <div class="demo-content"><div class="demo-title">Good morning, Alex</div><div class="demo-metrics"><div class="demo-metric"><small>OCCUPANCY</small><strong>82%</strong></div><div class="demo-metric"><small>ARRIVALS</small><strong>12</strong></div><div class="demo-metric"><small>REVENUE</small><strong>₦8,420,000</strong></div></div><div class="demo-chart"></div><div class="demo-table"><span>Reservation</span><span>Guest</span><span>Status</span><span>RSV-2041</span><span>Jordan Lee</span><span>Checked in</span><span>RSV-2042</span><span>Sam Rivera</span><span>Arriving</span></div></div>
           </div>
           <div class="contact-note">Illustrative dashboard preview</div>
@@ -763,19 +818,19 @@
           <details><summary>Can I import my existing guest and reservation data?</summary><p>Bulk data migration is not currently available. You can enter records through your hotel management screens.</p></details>
           <details><summary>Can I sign in with Google?</summary><p>Yes. Sign in with Google and verify your email using a one-time code.</p></details>
           <details><summary>Where is my account data stored?</summary><p>Your hotel workspace is saved to a private Google spreadsheet created for your account. Reservations, rooms, guests, staff, and other records are organized in separate tabs. Sign in from another device to access your workspace.</p></details>
-          <details><summary>Can I cancel or change my subscription?</summary><p>Plans do not renew automatically. Cancellation controls are not currently available in the dashboard; contact HotelHub support for billing questions.</p></details>
+          <details><summary>Can I cancel or change my subscription?</summary><p>Plans do not renew automatically. Cancellation controls are not currently available in the dashboard; contact Clasten Stay support for billing questions.</p></details>
           <details><summary>Are plan limits and prices enforced?</summary><p>The selected monthly or yearly price is charged through Paystack, and Starter and Professional room limits are enforced when you add rooms.</p></details>
           <details><summary>Which currency does the workspace use?</summary><p>New properties default to Nigerian Naira (NGN). You can select a different currency in property setup or settings.</p></details>
           <details><summary>Can one account manage more than one hotel?</summary><p>Yes. Owners can add additional hotel workspaces and switch between them from the property selector in the top bar.</p></details>
-          <details><summary>Can I give staff their own logins?</summary><p>Yes. Add staff in the Staff page with an email, password, department, and role. Staff sign in from their hotel’s own staff login page; hotel administrators sign in through HotelHub.</p></details>
-          <details><summary>Does HotelHub work on mobile?</summary><p>The interface adapts to mobile and desktop browser sizes. A separate downloadable mobile app is not included here.</p></details>
-          <details><summary>How do I contact the HotelHub team?</summary><p>Choose the Request a demo or Send a message tab below, email us, or message us on WhatsApp.</p></details>
+          <details><summary>Can I give staff their own logins?</summary><p>Yes. Add staff in the Staff page with an email, password, department, and role. Staff sign in from their hotel’s own staff login page; hotel administrators sign in through Clasten Stay.</p></details>
+          <details><summary>Does Clasten Stay work on mobile?</summary><p>The interface adapts to mobile and desktop browser sizes. A separate downloadable mobile app is not included here.</p></details>
+          <details><summary>How do I contact the Clasten Stay team?</summary><p>Choose the Request a demo or Send a message tab below, email us, or message us on WhatsApp.</p></details>
         </div>
       </div>
     </section>
     <section class="contact-section" id="contact">
       <div class="contact-layout">
-        <div><h2>Contact HotelHub</h2><p>Request a product demo or send our team a message.</p><p>Email us directly at <a href="mailto:dclasten@gmail.com">dclasten@gmail.com</a>.</p></div>
+        <div><h2>Contact Clasten Stay</h2><p>Request a product demo or send our team a message.</p><p>Email us directly at <a href="mailto:dclasten@gmail.com">dclasten@gmail.com</a>.</p></div>
         <div>
           <div class="contact-tabs" role="tablist" aria-label="Contact options">
             <button class="contact-tab" id="demoRequestTab" type="button" role="tab" aria-selected="true" aria-controls="demoRequestPanel" onclick="setContactTab('demo')" onkeydown="handleContactTabKeydown(event)">Request a demo</button>
@@ -802,15 +857,15 @@
                 <div class="field full"><label for="contactMessage">Message</label><textarea id="contactMessage" name="message" rows="5" maxlength="5000" required></textarea></div>
               </div>
               <button class="btn" type="submit">Send message</button>
-              <div class="contact-note">Your message will be sent to HotelHub. We’ll reply to the email address you provide.</div>
+              <div class="contact-note">Your message will be sent to Clasten Stay. We’ll reply to the email address you provide.</div>
             </form>
           </div>
         </div>
       </div>
     </section>
     <section class="landing-cta"><h2>Ready to run your hotel smarter?</h2><p>Choose a plan, create your workspace, and complete secure checkout.</p><button class="btn" onclick="scrollToSection('pricing')">Choose a plan</button></section>
-    <footer class="landing-footer"><strong>HotelHub</strong><span>Hotel operations, made simple.</span><span class="landing-footer-links"><a href="#faq">FAQs</a><a href="#contact">Request a demo</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a></span></footer>
-    <a class="whatsapp-float" id="whatsappButton" href="https://wa.me/2349151947366" target="_blank" rel="noopener noreferrer" aria-label="Open a WhatsApp message to HotelHub">
+    <footer class="landing-footer"><strong style="display:flex;align-items:center;gap:4px"><img class="landing-brand-logo" src="logo 2.png" alt=""><span class="brand-name-animated" aria-label="Clasten Stay">lasten Stay</span></strong><span>Hotel operations, made simple.</span><span class="landing-footer-links"><a href="#faq">FAQs</a><a href="#contact">Request a demo</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a></span></footer>
+    <a class="whatsapp-float" id="whatsappButton" href="https://wa.me/2349151947366" target="_blank" rel="noopener noreferrer" aria-label="Open a WhatsApp message to Clasten Stay">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.87 9.87 0 0 0-8.48 14.92L2.3 22l5.22-1.37A9.95 9.95 0 1 0 12.04 2Zm0 18.1a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.1.81.83-3.02-.2-.31a8.13 8.13 0 1 1 6.9 3.83Zm4.46-6.08c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.1-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.46-.4-.4-.54-.4h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.68 2.56 4.07 3.59.57.25 1.01.4 1.36.51.57.18 1.08.15 1.49.09.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/></svg>
       <span>WhatsApp</span>
     </a>
@@ -821,7 +876,7 @@
 
   <div id="appView" class="app hidden">
     <aside class="sidebar" id="sidebar">
-      <a class="brand brand-link" href="#dashboard" aria-label="HotelHub dashboard" onclick="event.preventDefault();navigate('dashboard')"><span class="brand-mark">H</span> HotelHub</a>
+      <a class="brand brand-link" href="#dashboard" aria-label="Clasten Stay dashboard" onclick="event.preventDefault();navigate('dashboard')"><img class="landing-brand-logo" src="logo 2.png" alt=""><span class="brand-name-animated" aria-label="Clasten Stay">lasten Stay</span></a>
       <nav>
         <div class="nav-label">WORKSPACE</div>
         <button class="nav-item active" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg> Dashboard</button>
@@ -840,6 +895,8 @@
         <button class="nav-item" data-page="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Activity</button>
         <button class="nav-item" data-page="subscription"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 21 12l-9 9-9-9z"/><circle cx="12" cy="12" r="2"/></svg> Subscription</button>
         <button class="nav-item" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L7.1 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 .1 2z"/></svg> Settings</button>
+        <div class="nav-label">HELP</div>
+        <button class="nav-item" data-page="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h8"/></svg> User Guide</button>
       </nav>
     </aside>
 
@@ -869,6 +926,19 @@
   <script>
     const $ = (s, root=document) => root.querySelector(s);
     const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+    function startBrandTypewriter(){
+      const brandName='lasten Stay';
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      let length=brandName.length,direction=-1,pauseTicks=6;
+      window.setInterval(()=>{
+        if(pauseTicks){pauseTicks--;return}
+        length+=direction;
+        if(length<=0){length=0;direction=1;pauseTicks=3}
+        else if(length>=brandName.length){length=brandName.length;direction=-1;pauseTicks=6}
+        $$('.brand-name-animated').forEach(node=>{node.textContent=brandName.slice(0,length)});
+      },260);
+    }
+    startBrandTypewriter();
     const WHATSAPP_BUSINESS_NUMBER = '+2349151947366';
     const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgWQlsfGy_GOFwDXhDilCUUk3IF1pc2cMIeADTISyKZfWj-70-xsd5Evx63h8BsUhyCg/exec'; // Paste the deployed Apps Script web-app URL here.
     const GOOGLE_CLIENT_ID = '983238105938-g5ih058m2ebcgqcehsndg3ejbs4plrse.apps.googleusercontent.com';
@@ -983,6 +1053,7 @@
     const hotelAssistantState={open:false,busy:false,messages:[]};
     const guestAssistantState={open:false,busy:false,messages:[]};
     const guestAccountState={stage:'signedOut',busy:false,email:'',name:'',phone:'',challengeId:'',profile:null,bookings:[],message:''};
+    const EMAIL_SPAM_TIP='If you do not see the email in your inbox, check your spam or junk folder.';
     let guestAccountModalOpen=false;
     let guestAccountScope='';
     let hotelAssistantTenantId='';
@@ -1104,7 +1175,7 @@
           ? 'Custom portal branding, colors, images & welcome content'
           : 'Standard guest portal; custom branding and imagery on Professional and Enterprise',
         ...(plan.guestAssistant?['AI guest FAQ assistant for hotel information']:[]),
-        ...(plan.adminAssistant?['Admin-only Ask HotelHub operations assistant']:[])
+        ...(plan.adminAssistant?['Admin-only Ask Clasten Stay operations assistant']:[])
       ];
     }
 
@@ -1114,6 +1185,7 @@
     }
 
     function canAccess(page) {
+      if(page==='guide')return isHotelAdmin();
       const staff=currentStaffMember();
       if(staff){
         if(['portal','staff','subscription','settings','activity'].includes(page))return false;
@@ -1156,6 +1228,7 @@
     const workspaceRetryTimers=new Map();
     const workspaceRetryAttempts=new Map();
     const workspaceSyncErrors=new Map();
+    const workspaceSyncPromises=new Map();
     let workspaceSaveChain=Promise.resolve(true);
     let workspaceLocalRevision=0;
     let workspaceRefreshInProgress=false;
@@ -1241,16 +1314,18 @@
           });
         }catch(error){
           console.warn('Workspace sync will retry in the background.',error);
+          workspaceSyncErrors.set(key,error.message||'Could not connect to Google Sheets');
           if(!pendingWorkspaceSaves.has(key))pendingWorkspaceSaves.set(key,job);
           scheduleWorkspaceRetry(key);
           return false;
         }
         if(!response.success){
           const message=response.message||'Could not save your hotel data.';
+          const previousMessage=workspaceSyncErrors.get(key);
+          workspaceSyncErrors.set(key,message);
           if(response.configured===true){
             console.warn('Workspace sync will retry in the background.',message);
-          }else if(workspaceSyncErrors.get(key)!==message){
-            workspaceSyncErrors.set(key,message);
+          }else if(previousMessage!==message){
             toast(message);
           }
           if(!pendingWorkspaceSaves.has(key))pendingWorkspaceSaves.set(key,job);
@@ -1277,10 +1352,12 @@
       });
       workspaceSaveChain=attempt.then(result=>result,error=>{
         console.warn('Workspace sync will retry in the background.',error);
+        workspaceSyncErrors.set(key,error.message||'Could not save your hotel data.');
         if(attemptedJob&&!pendingWorkspaceSaves.has(key))pendingWorkspaceSaves.set(key,attemptedJob);
         scheduleWorkspaceRetry(key);
         return false;
       });
+      workspaceSyncPromises.set(key,workspaceSaveChain);
       return workspaceSaveChain;
     }
     function save() {
@@ -1388,7 +1465,7 @@
     }
     function setWhatsAppLink() {
       const number=WHATSAPP_BUSINESS_NUMBER.replace(/\D/g,'');
-      const message=encodeURIComponent('Hello HotelHub, I would like to learn more about your hotel management platform.');
+      const message=encodeURIComponent('Hello Clasten Stay, I would like to learn more about your hotel management platform.');
       $('#whatsappButton').href=`https://wa.me/${number}?text=${message}`;
     }
     setWhatsAppLink();
@@ -1977,7 +2054,7 @@
       $('#onboardingView').classList.add('hidden');
       const signup=mode==='signup';
       $('#authView').className='auth-shell';
-      $('#authView').innerHTML=`<div class="auth-card"><div class="brand"><span class="brand-mark">H</span> HotelHub</div><h2>${signup?'Create your hotel account':'Hotel administrator sign in'}</h2><p class="auth-sub">${signup?(subscriptionCheckout?'Create your account and set up your property. Paystack checkout for your selected plan follows.':'Start a 14-day free trial. Subscribe from your dashboard whenever you are ready.'):'Sign in with Google or your email and password. Staff must use their hotel’s staff sign-in page.'}</p><div id="googleSignInButton" style="display:flex;justify-content:center;min-height:42px"></div><p id="googleAuthMessage" class="contact-note" style="text-align:center;margin-top:8px"></p><div id="googleOtpPanel" class="hidden"><p id="googleOtpPrompt" class="muted" style="font-size:13px;text-align:center"></p><div class="field"><label for="googleOtpCode">Email verification code</label><input id="googleOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code"></div><button class="btn" id="verifyGoogleOtp" type="button" style="width:100%;margin-top:12px">Verify email</button><div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px"><button class="action-link" id="resendGoogleOtp" type="button" disabled>Resend code</button><small id="googleResendCooldown" class="muted" aria-live="polite"></small></div></div><div id="googleSignupProfile" class="hidden" style="margin-top:16px"><div class="form-grid"><div class="field"><label for="googleSignupName">Full name</label><input id="googleSignupName" autocomplete="name"></div><div class="field"><label for="googleSignupHotel">Hotel name</label><input id="googleSignupHotel" autocomplete="organization"></div></div><label style="font-size:12px;font-weight:750;display:block;margin-top:14px">Choose a plan</label><div class="plan-options">${['Starter','Professional','Enterprise'].map(p=>`<div class="plan-option ${p===selectedPlan?'selected':''}" onclick="choosePlan(this,'${p}')">${p}</div>`).join('')}</div><button class="btn" id="completeGoogleSignup" type="button" style="width:100%;margin-top:14px">Create account</button></div><div style="display:flex;align-items:center;gap:12px;margin:18px 0;color:#7b8496;font-size:12px"><span style="height:1px;background:#e7eaf0;flex:1"></span>OR<span style="height:1px;background:#e7eaf0;flex:1"></span></div><button type="button" class="action-link" id="emailAuthToggle" style="display:block;margin:0 auto 10px">${signup?'Use email and password instead':'Use email and password'}</button><form id="authForm" class="${signup?'hidden':''}">${signup?' <div class="form-grid"><div class="field"><label>Full name</label><input id="authName" required></div><div class="field"><label>Hotel name</label><input id="authHotel" required></div></div>':''}<div class="field" style="margin-top:${signup?'14':'0'}px"><label>Email address</label><input id="authEmail" type="email" required></div><div class="field" style="margin-top:12px"><label>Password</label><input id="authPassword" type="password" minlength="6" required></div>${signup?`<label style="font-size:12px;font-weight:750;display:block;margin-top:14px">${subscriptionCheckout?'Selected plan — payment after setup':'Plan preview (no payment taken)'}</label><div class="plan-options">${['Starter','Professional','Enterprise'].map(p=>`<div class="plan-option ${p===selectedPlan?'selected':''}" onclick="choosePlan(this,'${p}')">${p}</div>`).join('')}</div>`:''}<button class="btn" type="submit">${signup?'Create demo account':'Sign in'}</button></form><div class="auth-switch">${signup?'Already have an account?':'New to HotelHub?'} <button onclick="showAuth('${signup?'login':'signup'}')">${signup?'Sign in':'Create account'}</button></div></div>`;
+      $('#authView').innerHTML=`<div class="auth-card"><div class="brand" style="gap:4px"><img class="landing-brand-logo" src="logo 2.png" alt=""><span class="brand-name-animated" aria-label="Clasten Stay">lasten Stay</span></div><h2>${signup?'Create your hotel account':'Hotel administrator sign in'}</h2><p class="auth-sub">${signup?(subscriptionCheckout?'Create your account and set up your property. Paystack checkout for your selected plan follows.':'Start a 14-day free trial. Subscribe from your dashboard whenever you are ready.'):'Sign in with Google or your email and password. Staff must use their hotel’s staff sign-in page.'}</p><div id="googleSignInButton" style="display:flex;justify-content:center;min-height:42px"></div><p id="googleAuthMessage" class="contact-note" style="text-align:center;margin-top:8px"></p><div id="googleOtpPanel" class="hidden"><p id="googleOtpPrompt" class="muted" style="font-size:13px;text-align:center"></p><div class="field"><label for="googleOtpCode">Email verification code</label><input id="googleOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code"></div><button class="btn" id="verifyGoogleOtp" type="button" style="width:100%;margin-top:12px">Verify email</button><div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px"><button class="action-link" id="resendGoogleOtp" type="button" disabled>Resend code</button><small id="googleResendCooldown" class="muted" aria-live="polite"></small></div></div><div id="googleSignupProfile" class="hidden" style="margin-top:16px"><div class="form-grid"><div class="field"><label for="googleSignupName">Full name</label><input id="googleSignupName" autocomplete="name"></div><div class="field"><label for="googleSignupHotel">Hotel name</label><input id="googleSignupHotel" autocomplete="organization"></div></div><label style="font-size:12px;font-weight:750;display:block;margin-top:14px">Choose a plan</label><div class="plan-options">${['Starter','Professional','Enterprise'].map(p=>`<div class="plan-option ${p===selectedPlan?'selected':''}" onclick="choosePlan(this,'${p}')">${p}</div>`).join('')}</div><button class="btn" id="completeGoogleSignup" type="button" style="width:100%;margin-top:14px">Create account</button></div><div style="display:flex;align-items:center;gap:12px;margin:18px 0;color:#7b8496;font-size:12px"><span style="height:1px;background:#e7eaf0;flex:1"></span>OR<span style="height:1px;background:#e7eaf0;flex:1"></span></div><button type="button" class="action-link" id="emailAuthToggle" style="display:block;margin:0 auto 10px">${signup?'Use email and password instead':'Use email and password'}</button><form id="authForm" class="${signup?'hidden':''}">${signup?' <div class="form-grid"><div class="field"><label>Full name</label><input id="authName" required></div><div class="field"><label>Hotel name</label><input id="authHotel" required></div></div>':''}<div class="field" style="margin-top:${signup?'14':'0'}px"><label>Email address</label><input id="authEmail" type="email" required></div><div class="field" style="margin-top:12px"><label>Password</label><input id="authPassword" type="password" minlength="6" required></div>${signup?`<label style="font-size:12px;font-weight:750;display:block;margin-top:14px">${subscriptionCheckout?'Selected plan — payment after setup':'Plan preview (no payment taken)'}</label><div class="plan-options">${['Starter','Professional','Enterprise'].map(p=>`<div class="plan-option ${p===selectedPlan?'selected':''}" onclick="choosePlan(this,'${p}')">${p}</div>`).join('')}</div>`:''}<button class="btn" type="submit">${signup?'Create demo account':'Sign in'}</button></form>      <div class="auth-switch">${signup?'Already have an account?':'New to Clasten Stay?'} <button onclick="showAuth('${signup?'login':'signup'}')">${signup?'Sign in':'Create account'}</button></div></div>`;
       if(subscriptionCheckout){
         const period=billingCycle==='Annual'?'yearly':'monthly';
         $('#authView .auth-sub').textContent=`Create your account and set up your property. Paystack checkout for the selected ${period} period follows.`;
@@ -2050,7 +2127,7 @@
       pendingGoogleChallenge=response.challengeId;
       verifiedGoogleEmail=String(response.email||'').trim().toLowerCase();
       $('#googleOtpPanel').classList.remove('hidden');
-      $('#googleOtpPrompt').textContent=`A verification code was sent to ${verifiedGoogleEmail}. Enter it to continue.`;
+      $('#googleOtpPrompt').textContent=`A verification code was sent to ${verifiedGoogleEmail}. Enter it to continue. ${EMAIL_SPAM_TIP}`;
       $('#googleSignInButton').classList.add('hidden');
       startGoogleResendCooldown(60);
       if(message)message.textContent='';
@@ -2083,9 +2160,9 @@
         return toast(response.message||'Could not resend verification code');
       }
       $('#googleOtpCode').value='';
-      $('#googleOtpPrompt').textContent=`A new verification code was sent to ${verifiedGoogleEmail}. Enter the latest code to continue.`;
+      $('#googleOtpPrompt').textContent=`A new verification code was sent to ${verifiedGoogleEmail}. Enter the latest code to continue. ${EMAIL_SPAM_TIP}`;
       startGoogleResendCooldown(Number(response.retryAfter)||60);
-      toast('A new verification code was sent');
+      toast(`A new verification code was sent. ${EMAIL_SPAM_TIP}`);
     }
     async function verifyGoogleEmailCode(){
       const code=$('#googleOtpCode').value.trim();
@@ -2184,7 +2261,7 @@
     }
     function renderHotelStaffLogin(hotel){
       const color=safePortalColor(hotel.brandColor);
-      $('#guestPortalView').innerHTML=`<div class="login-wrap"><div class="login"><div class="brand"><span class="brand-mark" style="background:${color}">${esc((hotel.brandName||'H').trim().charAt(0).toUpperCase())}</span>${esc(hotel.brandName||hotel.hotel)}</div><h2>Staff sign in</h2><p class="login-sub">Sign in to the ${esc(hotel.hotel)} staff workspace.</p><form id="hotelStaffLoginForm"><input type="hidden" id="staffHotelSlug" value="${esc(hotel.slug)}"><div class="field"><label for="hotelStaffEmail">Staff email</label><input id="hotelStaffEmail" type="email" autocomplete="username" required></div><div class="field" style="margin-top:12px"><label for="hotelStaffPassword">Password</label><input id="hotelStaffPassword" type="password" autocomplete="current-password" required></div><button class="btn" type="submit" style="background:${color}">Sign in</button></form><button class="action-link" style="display:block;margin:16px auto 0" type="button" onclick="returnToHotelHub()">Back to HotelHub</button></div></div>`;
+      $('#guestPortalView').innerHTML=`<div class="login-wrap"><div class="login"><div class="brand"><span class="brand-mark" style="background:${color}">${esc((hotel.brandName||'L').trim().charAt(0).toUpperCase())}</span>${esc(hotel.brandName||hotel.hotel)}</div><h2>Staff sign in</h2><p class="login-sub">Sign in to the ${esc(hotel.hotel)} staff workspace.</p><form id="hotelStaffLoginForm"><input type="hidden" id="staffHotelSlug" value="${esc(hotel.slug)}"><div class="field"><label for="hotelStaffEmail">Staff email</label><input id="hotelStaffEmail" type="email" autocomplete="username" required></div><div class="field" style="margin-top:12px"><label for="hotelStaffPassword">Password</label><input id="hotelStaffPassword" type="password" autocomplete="current-password" required></div><button class="btn" type="submit" style="background:${color}">Sign in</button></form><button class="action-link" style="display:block;margin:16px auto 0" type="button" onclick="returnToHotelHub()">Back to Clasten Stay</button></div></div>`;
       $('#hotelStaffLoginForm').onsubmit=event=>{
         event.preventDefault();
         return withButtonProgress(event.currentTarget.querySelector('button[type="submit"]'),'Signing in...',()=>loginHotelStaff());
@@ -2221,7 +2298,7 @@
       $('#appView').classList.add('hidden');
       $('#onboardingView').className='auth-shell';
       const roomLimit=roomLimitForPlan();
-      $('#onboardingView').innerHTML=`<div class="auth-card onboarding"><div class="steps"><span class="step-dot active"></span></div><div class="brand" style="justify-content:flex-start"><span class="brand-mark">H</span> HotelHub</div><h2 style="text-align:left">Set up your property</h2><p class="auth-sub" style="text-align:left">A few details are all you need to get started.</p><form id="onboardingForm"><div class="form-grid"><div class="field"><label>Property name</label><input id="setupName" value="${esc(db.propertyName||'')}" required></div><div class="field"><label>Property type</label><select id="setupType"><option>Hotel</option><option>Resort</option><option>Boutique hotel</option><option>B&B</option><option>Apartment hotel</option></select></div><div class="field"><label>Currency</label><select id="setupCurrency"><option selected>NGN - Nigerian Naira</option><option>USD - US Dollar</option><option>EUR - Euro</option><option>GBP - Pound</option></select></div><div class="field"><label>Timezone</label><select id="setupTimezone"><option>Local time</option><option>UTC</option><option>Africa/Lagos</option><option>America/New_York</option><option>Europe/London</option></select></div><div class="field"><label>Number of rooms</label><input id="setupRooms" type="number" min="1" max="${Number.isFinite(roomLimit)?roomLimit:999}" value="10" required><small class="muted">${Number.isFinite(roomLimit)?`Your plan includes up to ${roomLimit} rooms.`:'Your plan has no room limit.'}</small></div><div class="field"><label>Address</label><input id="setupAddress" placeholder="Property address" required></div></div><button class="btn" type="submit">Complete setup</button></form></div>`;
+      $('#onboardingView').innerHTML=`<div class="auth-card onboarding"><div class="steps"><span class="step-dot active"></span></div><div class="brand" style="justify-content:flex-start;gap:4px"><img class="landing-brand-logo" src="logo 2.png" alt=""><span class="brand-name-animated" aria-label="Clasten Stay">lasten Stay</span></div><h2 style="text-align:left">Set up your property</h2><p class="auth-sub" style="text-align:left">A few details are all you need to get started.</p><form id="onboardingForm"><div class="form-grid"><div class="field"><label>Property name</label><input id="setupName" value="${esc(db.propertyName||'')}" required></div><div class="field"><label>Property type</label><select id="setupType"><option>Hotel</option><option>Resort</option><option>Boutique hotel</option><option>B&B</option><option>Apartment hotel</option></select></div><div class="field"><label>Currency</label><select id="setupCurrency"><option selected>NGN - Nigerian Naira</option><option>USD - US Dollar</option><option>EUR - Euro</option><option>GBP - Pound</option></select></div><div class="field"><label>Timezone</label><select id="setupTimezone"><option>Local time</option><option>UTC</option><option>Africa/Lagos</option><option>America/New_York</option><option>Europe/London</option></select></div><div class="field"><label>Number of rooms</label><input id="setupRooms" type="number" min="1" max="${Number.isFinite(roomLimit)?roomLimit:999}" value="10" required><small class="muted">${Number.isFinite(roomLimit)?`Your plan includes up to ${roomLimit} rooms.`:'Your plan has no room limit.'}</small></div><div class="field"><label>Address</label><input id="setupAddress" placeholder="Property address" required></div></div><button class="btn" type="submit">Complete setup</button></form></div>`;
       $('#setupType').value=db.propertyType||'Hotel';
       $('#setupCurrency').value=db.currency||'NGN - Nigerian Naira';
       $('#setupTimezone').value=db.timezone||'Local time';
@@ -2516,6 +2593,7 @@
       else if(currentPage==='reports')renderReports();
       else if(currentPage==='activity')renderActivity();
       else if(currentPage==='subscription')renderSubscription();
+      else if(currentPage==='guide')renderGuide();
       else renderSettings();
       bindSaveButtonProgress($('#content'));
       applySubscriptionAccess();
@@ -2566,14 +2644,14 @@
       const messages=hotelAssistantState.messages;
       const hasUserMessages=messages.some(message=>message.role==='user');
       mount.innerHTML=`<div class="assistant-widget">
-        ${hotelAssistantState.open?`<section class="assistant-panel" role="dialog" aria-label="Ask HotelHub">
-          <header class="assistant-header"><div><strong>Ask HotelHub</strong><small>Hotel operations assistant</small></div><button class="assistant-close" type="button" aria-label="Close assistant" onclick="toggleHotelAssistant()">×</button></header>
+        ${hotelAssistantState.open?`<section class="assistant-panel" role="dialog" aria-label="Ask Clasten Stay">
+          <header class="assistant-header"><div><strong>Ask Clasten Stay</strong><small>Hotel operations assistant</small></div><button class="assistant-close" type="button" aria-label="Close assistant" onclick="toggleHotelAssistant()">×</button></header>
           <p class="assistant-disclaimer">Your question and limited workspace summaries are sent to Google Gemini. AI can make mistakes; check important information in your workspace. This assistant cannot make changes.</p>
-          <div class="assistant-messages" id="hotelAssistantMessages" aria-live="polite">${messages.map(message=>`<div class="assistant-message ${message.role==='user'?'user':''}">${esc(message.text)}</div>`).join('')}${hotelAssistantState.busy?'<div class="assistant-typing" role="status" aria-label="Ask HotelHub is typing"><span></span><span></span><span></span></div>':''}</div>
+          <div class="assistant-messages" id="hotelAssistantMessages" aria-live="polite">${messages.map(message=>`<div class="assistant-message ${message.role==='user'?'user':''}">${esc(message.text)}</div>`).join('')}${hotelAssistantState.busy?'<div class="assistant-typing" role="status" aria-label="Ask Clasten Stay is typing"><span></span><span></span><span></span></div>':''}</div>
           ${configured&&!hasUserMessages?renderAssistantSuggestions(['Summarize reservations by status','How many rooms are currently available?','Are any items low on stock?'],'hotelAssistantQuestion'):''}
-          ${configured?`<form class="assistant-form" id="hotelAssistantForm"><input id="hotelAssistantQuestion" maxlength="500" placeholder="Ask about this hotel..." aria-label="Ask HotelHub a question" required${hotelAssistantState.busy?' disabled':''}><button class="btn" type="submit"${hotelAssistantState.busy?' disabled':''}>${hotelAssistantState.busy?'…':'Ask'}</button></form>`:'<p class="assistant-disclaimer">Ask HotelHub is not configured yet. Add GEMINI_API_KEY in Apps Script properties to enable it.</p>'}
+          ${configured?`<form class="assistant-form" id="hotelAssistantForm"><input id="hotelAssistantQuestion" maxlength="500" placeholder="Ask about this hotel..." aria-label="Ask Clasten Stay a question" required${hotelAssistantState.busy?' disabled':''}><button class="btn" type="submit"${hotelAssistantState.busy?' disabled':''}>${hotelAssistantState.busy?'…':'Ask'}</button></form>`:'<p class="assistant-disclaimer">Ask Clasten Stay is not configured yet. Add GEMINI_API_KEY in Apps Script properties to enable it.</p>'}
         </section>`:''}
-        <button class="assistant-launcher" type="button" aria-expanded="${hotelAssistantState.open}" onclick="toggleHotelAssistant()">Ask HotelHub</button>
+        <button class="assistant-launcher" type="button" aria-expanded="${hotelAssistantState.open}" onclick="toggleHotelAssistant()">Ask Clasten Stay</button>
       </div>`;
       const messagesElement=$('#hotelAssistantMessages');
       if(messagesElement)messagesElement.scrollTop=messagesElement.scrollHeight;
@@ -2853,6 +2931,54 @@
     function reservationRevenue(date) {
       return db.invoices.filter(i=>i.date===date&&i.status==='Paid').reduce((sum,i)=>sum+(Number(i.amount)||0),0);
     }
+    const ADMIN_GUIDE_SECTIONS=[
+      {page:'dashboard',title:'Dashboard',purpose:'Your daily overview of room occupancy, arrivals, outstanding invoices, room status, and items that need attention.',actions:['Review the occupancy and arrival figures at the start of the day.','Use the quick-action buttons to create a reservation, add a guest, or open a task.','Open an alert to go directly to the area that needs attention.'],workflow:['Check arrivals and departures.','Review room status and outstanding work.','Use the linked workspace pages to make updates.']},
+      {page:'reservations',title:'Reservations',purpose:'Create and manage bookings, assign rooms, and follow a reservation from request through check-out.',actions:['Add a reservation and enter the guest, room, and stay details.','Update the reservation status as the guest journey progresses.','Use the reservation list to review upcoming stays and booking details.'],workflow:['Create or review the booking.','Assign an available room and verify the stay dates.','Update its status when the booking is confirmed, the guest checks in, or the stay ends.']},
+      {page:'rooms',title:'Rooms',purpose:'Keep your room list, room types, rates, and availability status up to date.',actions:['Review room availability and occupancy.','Add or edit rooms and their details.','Mark rooms that need cleaning or maintenance so the team can respond.'],workflow:['Set up the room list and rates.','Update room status as operations change.','Check availability before assigning a room to a reservation.']},
+      {page:'guests',title:'Guests',purpose:'Keep guest contact details and stay records together for front-desk service.',actions:['Add or update a guest profile.','Look up a guest when creating or managing a reservation.','Review a guest’s available booking history.'],workflow:['Create a guest record or find an existing one.','Keep contact details accurate.','Use the profile while handling the guest’s reservation.'],planTip:()=>hasPlanFeature('guestProfiles')?'Your plan includes guest self-service accounts; guests can manage a profile and view booking history across hotels owned by this admin.':'Guest self-service accounts and cross-hotel booking history are available on Professional and Enterprise.'},
+      {page:'housekeeping',title:'Housekeeping',purpose:'Coordinate room cleaning and maintenance tasks and monitor their progress.',actions:['Create a task for a room and assign it to a team member.','Update the task status as work begins and is completed.','Use room status alongside tasks to keep availability accurate.'],workflow:['Create a task with the room and work needed.','Assign responsibility.','Update the task when work is complete.']},
+      {page:'portal',title:'Guest portal',purpose:'Configure the public-facing hotel page where visitors can learn about the property and, when available, request a stay.',actions:['Review the hotel details and guest-facing content.','Set the portal’s contact information, policies, and room information.','Preview the public hotel page after making changes.'],workflow:['Confirm the hotel name and public details.','Add accurate room, policy, and contact information.','Save and review the guest-facing page.'],planTip:()=>`${hasPlanFeature('guestBookingRequests')?'Your plan supports guest booking requests.':'Guest booking requests require Professional or Enterprise.'} ${hasPlanFeature('portalCustomization')?'Your plan includes custom portal branding.':'Starter includes a standard portal; custom branding is available on Professional and Enterprise.'}`},
+      {page:'billing',title:'Finance',purpose:'Create invoices, record payment status, and keep track of balances due.',actions:['Create an invoice for a guest.','Update invoice and payment records as funds are received.','Review unpaid or overdue invoices from the finance view and dashboard.'],workflow:['Create the invoice with the correct guest and amount.','Record the payment status when it changes.','Follow up on outstanding balances.']},
+      {page:'restaurant',title:'Restaurant & POS',purpose:'Manage restaurant menu items and track orders placed through the hotel’s restaurant operations.',actions:['Maintain menu items and prices.','Create or update restaurant orders.','Review order status and related activity.'],workflow:['Keep the menu current.','Record orders as they are received.','Update order status as service progresses.']},
+      {page:'inventory',title:'Inventory',purpose:'Track stock and supplies used in hotel operations.',actions:['Add items and their quantities.','Update stock when supplies are received or used.','Review low or changing stock levels before replenishment.'],workflow:['Enter the current stock.','Record stock changes as they happen.','Review inventory regularly and restock as needed.']},
+      {page:'staff',title:'Staff',purpose:'Create and manage hotel staff accounts, roles, and the areas each person can access.',actions:['Add a staff member with their contact and sign-in details.','Choose an appropriate role and permissions.','Review staff status and account details.'],workflow:['Add the staff account.','Assign only the permissions needed for the role.','Ask the team member to sign in through your hotel’s staff link.']},
+      {page:'schedule',title:'Staff schedule',purpose:'Plan and review staff shifts so the team can coordinate coverage.',actions:['Add or update shift assignments.','Review the schedule by staff member and date.','Adjust assignments when coverage changes.'],workflow:['Choose the staff member and shift details.','Review the schedule for gaps or overlaps.','Update it when plans change.']},
+      {page:'reports',title:'Reports',purpose:'Review operational summaries and trends for your hotel workspace.',actions:['Choose the report period or available filters.','Compare activity such as occupancy, reservations, and finance.','Export reports when the option is available.'],workflow:['Select the period you want to review.','Check the figures against the underlying workspace records.','Export or share the report if your plan provides that option.'],planTip:()=>hasPlanFeature('advancedReports')?'Your plan includes advanced monthly reports and CSV export.':'Starter includes dashboard summaries; advanced reports and CSV export are available on Professional and Enterprise.'},
+      {page:'activity',title:'Activity',purpose:'Review recorded workspace activity to help you understand recent changes.',actions:['Scan recent events when following up on a change.','Use the time and event details to identify what needs review.'],workflow:['Open Activity when you need to investigate a recent workspace change.','Review the listed event details and follow up in the relevant page.']},
+      {page:'subscription',title:'Subscription',purpose:'Review your current plan, billing cycle, subscription status, and available plan options.',actions:['Check the active plan and next billing information.','Compare plan limits and features.','Choose an available plan or complete a pending payment.'],workflow:['Review your current subscription details.','Compare features and billing cycles.','Follow the on-screen checkout instructions to change or renew your plan.']},
+      {page:'settings',title:'Settings',purpose:'Update hotel workspace preferences and configuration that affect day-to-day operations.',actions:['Review property details, currency, and timezone.','Update the available hotel settings and preferences.','Save changes and check that displayed information is correct.'],workflow:['Review the current property configuration.','Make the required change.','Save and verify it in the affected workspace pages.']}
+    ];
+
+    function guideIntroKey(){
+      return `hotelHubGuideIntroSeen:${String(activeAccount()?.email||'').trim().toLowerCase()}`;
+    }
+    function guideIntroSeen(){
+      return localStorage.getItem(guideIntroKey())==='true';
+    }
+    function dismissGuideWelcome(){
+      localStorage.setItem(guideIntroKey(),'true');
+      renderDashboard();
+    }
+    function renderGuide(){
+      if(!isHotelAdmin())return toast('The User Guide is available to hotel administrators only');
+      localStorage.setItem(guideIntroKey(),'true');
+      const sections=ADMIN_GUIDE_SECTIONS.filter(section=>canAccess(section.page));
+      const currentPlan=planTier().name;
+      $('#content').innerHTML=`<div class="toolbar"><div><strong>Clasten Stay User Guide</strong><p class="muted" style="margin:5px 0 0;font-size:13px">A practical guide to the pages and workflows available to your hotel administrator account.</p></div><span class="badge badge-blue">${esc(currentPlan)} plan</span></div>
+        <div class="card" style="margin-bottom:16px"><strong>Quick start</strong><ol style="margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.8"><li>Review your hotel details and room list.</li><li>Set up the guest portal and confirm its public information.</li><li>Add staff and give each person the access they need.</li><li>Create reservations and keep room, guest, and payment records current.</li></ol></div>
+        <label class="field" for="guideSearch"><span>Search the guide</span><input class="guide-search" id="guideSearch" type="search" placeholder="Search pages, actions, or workflows" autocomplete="off"></label>
+        <div class="guide-topics" id="guideTopics">${sections.map(section=>`<article class="card guide-topic"><h3>${esc(section.title)}</h3><p>${esc(section.purpose)}</p><h4>What you can do</h4><ul>${section.actions.map(action=>`<li>${esc(action)}</li>`).join('')}</ul><h4>Suggested workflow</h4><ol>${section.workflow.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>${section.planTip?`<p class="guide-plan-tip"><strong>Plan note:</strong> ${esc(section.planTip())}</p>`:''}<button type="button" class="action-link" style="margin-top:12px" onclick="navigate('${section.page}')">Open ${esc(section.title)} →</button></article>`).join('')}<div class="card guide-empty hidden" id="guideEmpty">No guide sections match your search.</div></div>`;
+      $('#guideSearch').addEventListener('input',event=>{
+        const query=event.currentTarget.value.trim().toLowerCase();
+        let visible=0;
+        $$('.guide-topic',$('#guideTopics')).forEach(topic=>{
+          topic.hidden=!topic.textContent.toLowerCase().includes(query);
+          if(!topic.hidden)visible++;
+        });
+        $('#guideEmpty').classList.toggle('hidden',visible>0);
+      });
+    }
+
     function renderDashboard(){
       if(saveActionInProgress){pendingRender=true;return}
       ensureDbCollections();
@@ -2886,6 +3012,7 @@
       $('#content').innerHTML=`
         <div class="dashboard-page">
         <div class="dashboard-intro"><div><h2>Good ${new Date().getHours()<12?'morning':new Date().getHours()<18?'afternoon':'evening'}, ${esc(currentAccountName())}</h2><p>${esc(db.propertyName||'Your property')} · ${displayDate(today,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</p></div><div class="dashboard-controls"><span class="badge badge-blue">${esc(role)}</span></div></div>
+        ${isHotelAdmin()&&!guideIntroSeen()?'<div class="guide-welcome"><div><strong>New to Clasten Stay?</strong><p>Explore the User Guide for a quick start and explanations of every admin page.</p></div><div class="guide-welcome-actions"><button class="btn" type="button" onclick="navigate(\'guide\')">Open User Guide</button><button class="action-link" type="button" onclick="dismissGuideWelcome()">Dismiss</button></div></div>':''}
         <div class="cards dashboard-kpis">
           ${statCard('Occupancy',`${occupancy}%`,`${occupied} of ${totalRooms} rooms occupied`,'⌂','#edf4ff')}
           ${showFinance?statCard('Paid revenue today',formatMoney(paidToday),'From paid invoices','◫','#e7f7f1'):''}
@@ -3866,6 +3993,8 @@
       const slug=portalSlugify($('#portalSlug').value);
       const livePortalTab=openLivePortal?window.open('about:blank','_blank'):null;
       if(openLivePortal&&!livePortalTab)return toast('Your browser blocked the new tab. Allow pop-ups and try again.');
+      const tenant=activeTenant();
+      const syncKey=workspaceCacheKey(sessionStorage.getItem('hotelHubActiveEmail'),tenant?.id);
       db.portal={
         published:openLivePortal||$('#portalPublished').checked,brandName,slug,brandColor:$('#portalColor').value,
         headline,description:$('#portalDescription').value.trim(),heroImage:image,galleryImages,contactEmail:email,
@@ -3880,10 +4009,14 @@
         return false;
       }
       if(openLivePortal){
-        const synced=await workspaceSaveChain;
+        const syncPromise=workspaceSyncPromises.get(syncKey);
+        const synced=syncPromise?await syncPromise:false;
         if(!synced){
           if(livePortalTab)livePortalTab.close();
-          return toast('Portal changes could not be synced. Please try again before opening the live portal.');
+          const syncError=workspaceSyncErrors.get(syncKey);
+          return toast(syncError
+            ?`Portal changes could not be synced: ${syncError}. Please try again before opening the live portal.`
+            :'Portal changes could not be synced. Please try again before opening the live portal.');
         }
         if(!livePortalTab.closed){
           const portalUrl=new URL(location.href);
@@ -3991,8 +4124,11 @@
       const options=portalRoomCategories(localDateISO(),dateOffsetISO(1));
       const assistantMarkup=db.assistantEnabled?renderGuestAssistantMarkup(portal):'';
       const guestAccountEnabled=db.guestAccountsEnabled===true;
-      const guestAccountMarkup=guestAccountEnabled?renderGuestAccountMarkup():'';
-      const guestAccountHeaderButton=guestAccountEnabled?'<button class="btn btn-secondary" id="guestAccountOpen" type="button" aria-label="Open guest account">Account</button>':'';
+      const guestAccountMarkup=guestAccountEnabled?renderGuestAccountMarkup(bookingEnabled,color):'';
+      const guestSignedIn=guestAccountState.stage==='signedIn'&&guestAccountState.profile;
+      const guestHeaderLabel=guestSignedIn?'✓ Signed in':'Account';
+      const guestHeaderName=guestSignedIn?String(guestAccountState.profile.name||guestAccountState.profile.email||'Guest'):'';
+      const guestAccountHeaderButton=guestAccountEnabled?`<button class="btn btn-secondary${guestSignedIn?' guest-account-signed-in':''}" id="guestAccountOpen" type="button" aria-label="${guestSignedIn?`Guest account signed in as ${esc(guestHeaderName)}. Open account`:'Open guest account'}" title="${guestSignedIn?`Signed in as ${esc(guestHeaderName)}`:'Guest account'}">${guestHeaderLabel}</button>`:'';
       const bookingHeaderButton=bookingEnabled?`<button class="btn" type="button" style="background:${color}" onclick="scrollPortalTo('portal-booking')">Book a stay</button>`:'';
       const bookingFact=bookingEnabled?'Request online · Hotel confirms your stay':'Contact the hotel directly to arrange a booking';
       const roomLead=bookingEnabled
@@ -4053,6 +4189,7 @@
       }
       $('#portalMenuToggle').addEventListener('click',togglePortalMenu);
       $('#guestAccountOpen')?.addEventListener('click',openGuestAccount);
+      $('#guestAccountBookStay')?.addEventListener('click',()=>{closeGuestAccount();scrollPortalTo('portal-booking')});
       $('#guestAccountClose')?.addEventListener('click',closeGuestAccount);
       $('#guestAccountModal')?.addEventListener('click',event=>{if(event.target===event.currentTarget)closeGuestAccount()});
       $('#guestAccountModal')?.addEventListener('keydown',handleGuestAccountModalKeydown);
@@ -4078,7 +4215,7 @@
       const date=/^\d{4}-\d{2}-\d{2}$/.test(raw)?new Date(`${raw}T12:00:00`):new Date(raw);
       return Number.isNaN(date.getTime())?'Date unavailable':new Intl.DateTimeFormat('en-NG',{day:'numeric',month:'short',year:'numeric'}).format(date);
     }
-    function renderGuestAccountMarkup(){
+    function renderGuestAccountMarkup(bookingEnabled,brandColor){
       const state=guestAccountState;
       let content='';
       if(state.stage==='signedIn'&&state.profile){
@@ -4091,6 +4228,7 @@
         <h3 style="margin:24px 0 6px">Your booking history</h3>${bookings}`;
       }else if(state.stage==='verify'){
         content=`<p class="portal-lead">Enter the 6-digit code sent to <strong>${esc(state.email)}</strong>. It expires in five minutes.</p>
+          <p class="contact-note">${EMAIL_SPAM_TIP}</p>
           <form id="guestAccountVerifyForm"><div class="field"><label for="guestAccountCode">Verification code</label><input id="guestAccountCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required${state.busy?' disabled':''}></div>
           <div class="portal-account-actions"><button class="btn" type="submit"${state.busy?' disabled':''}>${state.busy?'Verifying…':'Verify email'}</button><button class="btn btn-secondary" id="guestAccountChangeEmail" type="button">Change email</button></div></form>`;
       }else if(state.stage==='loading'||state.stage==='sending'){
@@ -4103,7 +4241,7 @@
             <div class="field"><label for="guestAccountStartPhone">Phone (optional)</label><input id="guestAccountStartPhone" type="tel" autocomplete="tel" maxlength="40" value="${esc(state.phone)}"${state.busy?' disabled':''}></div>
           </div><div class="portal-account-actions"><button class="btn" type="submit"${state.busy?' disabled':''}>${state.busy?'Sending code…':'Continue with email'}</button></div></form>`;
       }
-      return `<div class="guest-account-modal" id="guestAccountModal" role="presentation" aria-hidden="${guestAccountModalOpen?'false':'true'}"${guestAccountModalOpen?'':' hidden'}><section class="guest-account-dialog" role="dialog" aria-modal="true" aria-labelledby="guestAccountTitle" tabindex="-1"><header class="guest-account-dialog-header"><div><span class="portal-kicker">Your stay</span><h2 id="guestAccountTitle">Guest account</h2></div><button class="guest-account-dialog-close" id="guestAccountClose" type="button" aria-label="Close guest account">×</button></header><div class="guest-account-dialog-content"><div class="portal-booking-card">${state.message?`<div class="portal-account-feedback" role="status">${esc(state.message)}</div>`:''}${content}</div></div></section></div>`;
+      return `<div class="guest-account-modal" id="guestAccountModal" role="presentation" aria-hidden="${guestAccountModalOpen?'false':'true'}"${guestAccountModalOpen?'':' hidden'}><section class="guest-account-dialog" role="dialog" aria-modal="true" aria-labelledby="guestAccountTitle" tabindex="-1"><header class="guest-account-dialog-header"><div><span class="portal-kicker">Your stay</span><h2 id="guestAccountTitle">Guest account</h2></div><div class="guest-account-dialog-header-actions">${bookingEnabled?`<button class="btn" id="guestAccountBookStay" type="button" style="background:${brandColor}">Book a stay</button>`:''}<button class="guest-account-dialog-close" id="guestAccountClose" type="button" aria-label="Close guest account">×</button></div></header><div class="guest-account-dialog-content"><div class="portal-booking-card">${state.message?`<div class="portal-account-feedback" role="status">${esc(state.message)}</div>`:''}${content}</div></div></section></div>`;
     }
     function openGuestAccount(){
       const modal=$('#guestAccountModal');
@@ -4224,7 +4362,7 @@
           guestAccountState.email=response.profile.email;
           guestAccountState.message=response.notificationWarning
             ?'Your email is verified and your guest account is ready. '+response.notificationWarning
-            :'Your email is verified. Your guest account is ready.';
+            :`Your email is verified. Your guest account is ready. ${EMAIL_SPAM_TIP}`;
         }else{
           guestAccountState.message=response.message||(response.success?'Could not confirm the hotel group for this account.':'Verification failed.');
         }
