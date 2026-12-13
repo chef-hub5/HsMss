@@ -549,11 +549,12 @@
     .landing-nav { background:rgba(13,23,40,.98); border-bottom:1px solid #263650; }
     .landing-nav .brand { gap:4px; }
     .landing-brand-logo { width:38px; height:38px; object-fit:cover; border-radius:10px; }
-    .brand-name-animated { display:inline-block; white-space:nowrap; vertical-align:bottom; }
-    .brand-name-animated::after { content:""; display:inline-block; width:1px; height:.9em; margin-left:1px; background:currentColor; vertical-align:-.1em; animation:brand-caret 700ms steps(1,end) infinite; }
+    .brand-name-animated { display:inline-block; white-space:nowrap; vertical-align:bottom; animation:brand-enter-exit 6s ease-in-out infinite; }
+    .landing:not(.hidden) .brand-name-animated,.app:not(.hidden) .brand-name-animated { animation:brand-enter-exit 6s ease-in-out infinite; }
+    .landing.hidden .brand-name-animated,.app.hidden .brand-name-animated { animation:none; }
     .sidebar .brand { gap:4px; }
-    @keyframes brand-caret { 0%,49% { opacity:1; } 50%,100% { opacity:0; } }
-    @media(prefers-reduced-motion:reduce) { .brand-name-animated::after { animation:none; } }
+    @keyframes brand-enter-exit { 0% { opacity:0; transform:translateX(-12px); } 25%,75% { opacity:1; transform:translateX(0); } 100% { opacity:0; transform:translateX(12px); } }
+    @media(prefers-reduced-motion:reduce) { .brand-name-animated { animation:none !important; } }
     .hero { min-height:min(760px,100svh); grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); background:#0d1729; }
     .hero-image-panel { background:radial-gradient(circle at 85% 20%,rgba(39,123,255,.12),transparent 32%),linear-gradient(135deg,#101c31,#0d1729); }
     .hero-image { display:none; }
@@ -926,19 +927,6 @@
   <script>
     const $ = (s, root=document) => root.querySelector(s);
     const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-    function startBrandTypewriter(){
-      const brandName='lasten Stay';
-      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-      let length=brandName.length,direction=-1,pauseTicks=6;
-      window.setInterval(()=>{
-        if(pauseTicks){pauseTicks--;return}
-        length+=direction;
-        if(length<=0){length=0;direction=1;pauseTicks=3}
-        else if(length>=brandName.length){length=brandName.length;direction=-1;pauseTicks=6}
-        $$('.brand-name-animated').forEach(node=>{node.textContent=brandName.slice(0,length)});
-      },260);
-    }
-    startBrandTypewriter();
     const WHATSAPP_BUSINESS_NUMBER = '+2349151947366';
     const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgWQlsfGy_GOFwDXhDilCUUk3IF1pc2cMIeADTISyKZfWj-70-xsd5Evx63h8BsUhyCg/exec'; // Paste the deployed Apps Script web-app URL here.
     const GOOGLE_CLIENT_ID = '983238105938-g5ih058m2ebcgqcehsndg3ejbs4plrse.apps.googleusercontent.com';
