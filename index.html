@@ -559,9 +559,10 @@
     .brand-name-animated { display:inline-block; white-space:nowrap; vertical-align:bottom; animation:brand-enter-exit 6s ease-in-out infinite; }
     .landing:not(.hidden) .brand-name-animated,.app:not(.hidden) .brand-name-animated { animation:brand-enter-exit 6s ease-in-out infinite; }
     .landing.hidden .brand-name-animated,.app.hidden .brand-name-animated { animation:none; }
-    .landing:not(.hidden) .landing-nav .brand-name-animated { animation:none; }
+    .landing:not(.hidden) .landing-nav .brand-name-animated { animation:landing-brand-slide 6s ease-in-out infinite; }
     .sidebar .brand { gap:4px; }
     @keyframes brand-enter-exit { 0% { opacity:0; transform:translateX(-12px); } 25%,75% { opacity:1; transform:translateX(0); } 100% { opacity:0; transform:translateX(12px); } }
+    @keyframes landing-brand-slide { 0% { transform:translateX(-12px); } 15%,100% { transform:translateX(0); } }
     @media(prefers-reduced-motion:reduce) { .brand-name-animated { animation:none !important; } }
     .hero { min-height:min(760px,100svh); grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); background:#0d1729; }
     .hero-image-panel { background:radial-gradient(circle at 85% 20%,rgba(39,123,255,.12),transparent 32%),linear-gradient(135deg,#101c31,#0d1729); }
