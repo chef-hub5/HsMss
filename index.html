@@ -390,7 +390,14 @@
     .landing-nav-links button { color:#fff; }
     .landing-nav-actions .btn-secondary { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.5); color:#fff; }
     .landing-nav-actions .btn:not(.btn-secondary) { background:#fff; color:#1d4ed8; }
-    .landing-menu-toggle { display:none;border:1px solid rgba(255,255,255,.45);border-radius:8px;background:transparent;color:#fff;padding:8px 11px;font-weight:700; }
+    .landing-menu-toggle { position:relative;display:none;width:44px;height:40px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.45);border-radius:8px;background:transparent;color:#fff;padding:0; }
+    .landing-menu-icon { position:absolute;top:50%;left:50%;width:20px;height:2px;transform:translate(-50%,-50%);border-radius:2px;background:currentColor;transition:background-color .2s ease; }
+    .landing-menu-icon:before,.landing-menu-icon:after { content:"";position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:currentColor;transition:transform .2s ease,top .2s ease; }
+    .landing-menu-icon:before { top:-6px; }
+    .landing-menu-icon:after { top:6px; }
+    .landing-menu-toggle[aria-expanded="true"] .landing-menu-icon { background:transparent; }
+    .landing-menu-toggle[aria-expanded="true"] .landing-menu-icon:before { top:0;transform:rotate(45deg); }
+    .landing-menu-toggle[aria-expanded="true"] .landing-menu-icon:after { top:0;transform:rotate(-45deg); }
     .landing section[id] { scroll-margin-top:84px; }
     .whatsapp-float { position:fixed; right:24px; bottom:24px; z-index:90; display:flex; align-items:center; gap:9px; padding:13px 17px; border-radius:999px; background:#25d366; color:#fff; text-decoration:none; font-size:14px; font-weight:800; box-shadow:0 8px 26px rgba(18,114,58,.28); transition:transform .18s,box-shadow .18s; }
     .whatsapp-float:hover { transform:translateY(-3px); box-shadow:0 12px 30px rgba(18,114,58,.35); }
@@ -552,6 +559,7 @@
     .brand-name-animated { display:inline-block; white-space:nowrap; vertical-align:bottom; animation:brand-enter-exit 6s ease-in-out infinite; }
     .landing:not(.hidden) .brand-name-animated,.app:not(.hidden) .brand-name-animated { animation:brand-enter-exit 6s ease-in-out infinite; }
     .landing.hidden .brand-name-animated,.app.hidden .brand-name-animated { animation:none; }
+    .landing:not(.hidden) .landing-nav .brand-name-animated { animation:none; }
     .sidebar .brand { gap:4px; }
     @keyframes brand-enter-exit { 0% { opacity:0; transform:translateX(-12px); } 25%,75% { opacity:1; transform:translateX(0); } 100% { opacity:0; transform:translateX(12px); } }
     @media(prefers-reduced-motion:reduce) { .brand-name-animated { animation:none !important; } }
@@ -578,6 +586,8 @@
     .product-card:hover { border-color:#3c78bd; box-shadow:0 14px 34px rgba(4,10,22,.28); }
     .product-card p,.category-card li,.how-card p,.benefit-card p,.audience-card p,.plan ul { color:#abb6c8; }
     .product-card h3,.category-card h3,.how-card h3,.benefit-card h3,.audience-card h3,.plan strong { color:#f7f9fc; }
+    .faq-list summary { color:#eef3fb; }
+    .faq-list p { color:#abb6c8; }
     .product-icon,.how-number { background:#172a48; color:#72b5ff; }
     .category-card li { border-color:#263650; }
     .tour-demo { background:#111e32; border-color:#293a54; box-shadow:0 22px 50px rgba(4,10,22,.32); }
@@ -586,7 +596,7 @@
     .demo-content { background:#f8fafc; }
     .landing-cta { background:linear-gradient(135deg,#1f67c4,#2f86e4); }
     @media(max-width:1180px) {
-      .landing-menu-toggle { display:block; }
+      .landing-menu-toggle { display:flex; }
       .landing-nav-links { display:none;position:absolute;top:71px;left:0;transform:none;width:100%;padding:12px 20px;background:#10213f;border-bottom:1px solid rgba(255,255,255,.18);align-items:stretch;flex-direction:column; }
       .landing-nav-links.open { display:flex; }
       .landing-nav-links button { padding:11px 8px;text-align:left; }
@@ -698,6 +708,15 @@
       .demo-metrics { grid-template-columns:1fr 1fr; }
       .demo-metric:last-child { display:none; }
       .landing-nav-actions .nav-demo-btn,.landing-nav-actions .nav-try-btn { display:none; }
+      .landing-nav-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .landing-nav-actions .nav-demo-btn { display:inline-flex; }
+      .landing-nav { height:auto;min-height:72px;flex-wrap:wrap;row-gap:8px;padding:12px 16px; }
+      .landing-nav .brand { min-width:0; }
+      .landing-nav-actions { flex:1 1 100%;min-width:0;justify-content:flex-end;flex-wrap:wrap; }
+      .landing-nav-links { top:100%; }
+      .landing section[id] { scroll-margin-top:164px; }
+      .hero-copy h1 { line-height:1.08; }
+      .landing .product-card,.landing .category-card,.landing .how-card,.landing .benefit-card,.landing .audience-card,.landing .plan,.landing .contact-form { min-width:0;overflow-wrap:anywhere; }
       .whatsapp-float { right:14px; bottom:14px; padding:12px; }
       .whatsapp-float span { display:none; }
       .dashboard-intro { flex-direction:column; }
@@ -713,7 +732,7 @@
     <nav class="landing-nav">
       <a class="brand brand-link" href="#landing-home" aria-label="Clasten Stay home" onclick="event.preventDefault();scrollToSection('landing-home')"><img class="landing-brand-logo" src="logo 2.png" alt="Clasten Stay logo"><span class="brand-name-animated" aria-label="Clasten Stay">lasten Stay</span></a>
       <div class="landing-nav-links" id="landingNavLinks"><button onclick="scrollToSection('how-it-works')">How it works</button><button onclick="scrollToSection('product-tour')">Product</button><button onclick="scrollToSection('who-its-for')">Who it's for</button><button onclick="scrollToSection('pricing')">Pricing</button></div>
-      <div class="landing-nav-actions"><button class="btn btn-secondary" onclick="showAuth('login')">Admin sign in</button><button class="btn btn-secondary nav-demo-btn" onclick="scrollToSection('contact')">Request demo</button><button class="btn" onclick="scrollToSection('pricing')">Subscribe</button><button class="btn btn-secondary nav-try-btn" onclick="showAuth('signup')">Start free trial</button><button class="landing-menu-toggle" id="landingMenuToggle" type="button" aria-controls="landingNavLinks" aria-expanded="false">Menu</button></div>
+      <div class="landing-nav-actions"><button class="btn btn-secondary" onclick="showAuth('login')">Admin sign in</button><button class="btn btn-secondary nav-demo-btn" onclick="scrollToSection('contact')">Request demo</button><button class="btn" onclick="scrollToSection('pricing')">Subscribe</button><button class="btn btn-secondary nav-try-btn" onclick="showAuth('signup')">Start free trial</button><button class="landing-menu-toggle" id="landingMenuToggle" type="button" aria-label="Toggle navigation menu" aria-controls="landingNavLinks" aria-expanded="false"><span class="landing-menu-icon" aria-hidden="true"></span></button></div>
     </nav>
     <section class="hero" id="landing-home">
       <div class="hero-image-panel">
@@ -818,7 +837,6 @@
           <details><summary>How does the 14-day trial work?</summary><p>Your trial starts when you create your account. You can subscribe from your hotel dashboard at any time during the trial. After it ends, your hotel data remains viewable, but editing and new booking requests are paused until you subscribe.</p></details>
           <details><summary>Can I import my existing guest and reservation data?</summary><p>Bulk data migration is not currently available. You can enter records through your hotel management screens.</p></details>
           <details><summary>Can I sign in with Google?</summary><p>Yes. Sign in with Google and verify your email using a one-time code.</p></details>
-          <details><summary>Where is my account data stored?</summary><p>Your hotel workspace is saved to a private Google spreadsheet created for your account. Reservations, rooms, guests, staff, and other records are organized in separate tabs. Sign in from another device to access your workspace.</p></details>
           <details><summary>Can I cancel or change my subscription?</summary><p>Plans do not renew automatically. Cancellation controls are not currently available in the dashboard; contact Clasten Stay support for billing questions.</p></details>
           <details><summary>Are plan limits and prices enforced?</summary><p>The selected monthly or yearly price is charged through Paystack, and Starter and Professional room limits are enforced when you add rooms.</p></details>
           <details><summary>Which currency does the workspace use?</summary><p>New properties default to Nigerian Naira (NGN). You can select a different currency in property setup or settings.</p></details>
