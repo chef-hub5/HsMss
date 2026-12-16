@@ -279,7 +279,7 @@ function handleDemoRequest(parameters) {
     sendNotificationEmailSafely(
       email,
       'We received your Clasten Stay demo request',
-      buildHotelHubEmailHtml(
+      buildClastenStayEmailHtml(
         'Demo request received',
         'Hi ' + name + ', thanks for your interest in Clasten Stay. We have received your demo request.',
         [
@@ -296,7 +296,7 @@ function handleDemoRequest(parameters) {
   sendNotificationEmailSafely(
     contactEmail,
     'New Clasten Stay demo request',
-    buildHotelHubEmailHtml(
+    buildClastenStayEmailHtml(
       'New demo request',
       'A visitor submitted a demo request through the Clasten Stay website.',
       [
@@ -338,7 +338,7 @@ function handleContactRequest(parameters) {
   sendNotificationEmailSafely(
     contactEmail,
     'New Clasten Stay contact message',
-    buildHotelHubEmailHtml(
+    buildClastenStayEmailHtml(
       'New contact message',
       'A visitor sent a message through the Clasten Stay website.',
       [
@@ -355,7 +355,7 @@ function handleContactRequest(parameters) {
   sendNotificationEmailSafely(
     email,
     'We received your message to Clasten Stay',
-    buildHotelHubEmailHtml(
+    buildClastenStayEmailHtml(
       'Message received',
       'Hi ' + name + ', thank you for contacting Clasten Stay. We have received your message.',
       [
@@ -369,7 +369,7 @@ function handleContactRequest(parameters) {
   return jsonResponse({ success: true, message: 'Your message was sent successfully.' });
 }
 
-function buildHotelHubEmailHtml(title, intro, fields, closing) {
+function buildClastenStayEmailHtml(title, intro, fields, closing) {
   const fieldRows = fields.map(function(field) {
     const value = escapeHtml(field.value || '').replace(/\n/g, '<br>');
     return '<tr><td style="padding:0 0 12px">' +
@@ -425,7 +425,7 @@ function handleTryDemo(parameters) {
   sendNotificationEmailSafely(
     email,
     'Finish setting up your Clasten Stay workspace',
-    buildHotelHubEmailHtml(
+    buildClastenStayEmailHtml(
       'Welcome to Clasten Stay',
       'Hi ' + name + ', your account is ready for the next setup step.',
       [
@@ -438,7 +438,7 @@ function handleTryDemo(parameters) {
   );
   sendAdminNotificationSafely(
     'New Clasten Stay account',
-    buildHotelHubEmailHtml(
+    buildClastenStayEmailHtml(
       'New account registered',
       'A new account was created through the Clasten Stay website.',
       [
@@ -847,7 +847,7 @@ function handleGoogleCompleteSignup(parameters) {
     sendNotificationEmailSafely(
       challenge.email,
       'Finish setting up your Clasten Stay workspace',
-      buildHotelHubEmailHtml(
+      buildClastenStayEmailHtml(
         'Welcome to Clasten Stay',
         'Hi ' + name + ', your account is ready for the next setup step.',
         [
@@ -860,7 +860,7 @@ function handleGoogleCompleteSignup(parameters) {
     );
     sendAdminNotificationSafely(
       'New Clasten Stay Google account',
-      buildHotelHubEmailHtml(
+      buildClastenStayEmailHtml(
         'New account registered',
         'A new account was created using Google sign-in.',
         [

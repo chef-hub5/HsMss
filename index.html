@@ -944,10 +944,27 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    function migrateLegacyStorageKeys(storage) {
+      const legacyPrefix='hotelHub';
+      const currentPrefix='clastenStay';
+      const legacyKeys=[];
+      for(let index=0;index<storage.length;index++){
+        const key=storage.key(index);
+        if(key&&key.startsWith(legacyPrefix))legacyKeys.push(key);
+      }
+      legacyKeys.forEach(key=>{
+        const currentKey=currentPrefix+key.slice(legacyPrefix.length);
+        if(storage.getItem(currentKey)===null)storage.setItem(currentKey,storage.getItem(key));
+        storage.removeItem(key);
+      });
+    }
+    migrateLegacyStorageKeys(localStorage);
+    migrateLegacyStorageKeys(sessionStorage);
+
     const $ = (s, root=document) => root.querySelector(s);
     const $$ = (s, root=document) => [...root.querySelectorAll(s)];
     const WHATSAPP_BUSINESS_NUMBER = '+2349151947366';
-    const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgWQlsfGy_GOFwDXhDilCUUk3IF1pc2cMIeADTISyKZfWj-70-xsd5Evx63h8BsUhyCg/exec'; // Paste the deployed Apps Script web-app URL here.
+    const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwRKeMCCOQIjNLm-c7paBynN9rCcg8bCthO_Pu_gxuDbD6LBEEEnYEV0Oyj1qJOYvzFxA/exec'; // Paste the deployed Apps Script web-app URL here.
     const GOOGLE_CLIENT_ID = '983238105938-g5ih058m2ebcgqcehsndg3ejbs4plrse.apps.googleusercontent.com';
     const icons = {
       room:'⌂', calendar:'◷', guests:'♙', money:'◫'
@@ -1033,7 +1050,7 @@
     };
     let db;
     let accountStore={};
-    try { accountStore=JSON.parse(localStorage.getItem('hotelHubAccounts'))||{}; }
+    try { accountStore=JSON.parse(localStorage.getItem('clastenStayAccounts'))||{}; }
     catch(e) { accountStore={}; }
     db=JSON.parse(JSON.stringify(seed));
     let currentPage='dashboard';
@@ -1111,7 +1128,7 @@
     }
 
     function activeAccount() {
-      const email=sessionStorage.getItem('hotelHubActiveEmail');
+      const email=sessionStorage.getItem('clastenStayActiveEmail');
       return email?accountStore[email]:null;
     }
 
@@ -1123,13 +1140,13 @@
     }
 
     function currentStaffMember() {
-      const email=String(sessionStorage.getItem('hotelHubActiveStaffEmail')||'').toLowerCase();
+      const email=String(sessionStorage.getItem('clastenStayActiveStaffEmail')||'').toLowerCase();
       return email?db.staff?.find(member=>String(member.email||'').toLowerCase()===email)||null:null;
     }
 
     function isHotelAdmin() {
       const account=activeAccount();
-      return !sessionStorage.getItem('hotelHubActiveStaffEmail')&&
+      return !sessionStorage.getItem('clastenStayActiveStaffEmail')&&
         ['Hotel Owner/Admin','Hotel Owner','Administrator','Super Admin'].includes(account?.role||'');
     }
 
@@ -1230,7 +1247,7 @@
       }
     }
 
-    const workspaceCachePrefix='hotelHubWorkspaceCacheV1:';
+    const workspaceCachePrefix='clastenStayWorkspaceCacheV1:';
     const pendingWorkspaceSaves=new Map();
     const workspaceRetryTimers=new Map();
     const workspaceRetryAttempts=new Map();
@@ -1343,8 +1360,8 @@
         workspaceSyncErrors.delete(key);
         markWorkspaceCacheSynced(key,job.revision,response.savedAt);
         if(response.notificationWarning)toast(response.notificationWarning);
-        if(response.spreadsheetUrl&&sessionStorage.getItem('hotelHubActiveEmail')===job.email){
-          sessionStorage.setItem('hotelHubSpreadsheetUrl',response.spreadsheetUrl);
+        if(response.spreadsheetUrl&&sessionStorage.getItem('clastenStayActiveEmail')===job.email){
+          sessionStorage.setItem('clastenStaySpreadsheetUrl',response.spreadsheetUrl);
         }
         if(Array.isArray(response.staff)){
           const account=accountStore[job.email];
@@ -1376,7 +1393,7 @@
       }
       const tenant=activeTenant();
       if(tenant){tenant.db=db;}
-      const backendToken=sessionStorage.getItem('hotelHubBackendToken');
+      const backendToken=sessionStorage.getItem('clastenStayBackendToken');
       if(!backendToken||!tenant?.id){
         const failedSave=Promise.resolve(false);
         if(saveActionInProgress)saveActionPromise=failedSave;
@@ -1384,7 +1401,7 @@
       }
       const snapshot=JSON.parse(JSON.stringify(db));
       const tenantId=tenant.id;
-      const email=sessionStorage.getItem('hotelHubActiveEmail');
+      const email=sessionStorage.getItem('clastenStayActiveEmail');
       const key=workspaceCacheKey(email,tenantId);
       let cacheRecord;
       try{
@@ -1491,7 +1508,7 @@
         if(value!==undefined&&value!==null)form.append(key,typeof value==='object'?JSON.stringify(value):String(value));
       });
       if((action.indexOf('workspace')===0||action==='paystackInitialize')&&!form.has('backendToken')){
-        form.append('backendToken',sessionStorage.getItem('hotelHubBackendToken')||'');
+        form.append('backendToken',sessionStorage.getItem('clastenStayBackendToken')||'');
       }
       try {
         const response=await fetch(GOOGLE_APPS_SCRIPT_URL,{
@@ -1590,7 +1607,7 @@
         return false;
       }
       try {
-        sessionStorage.setItem('hotelHubPendingPaystack',JSON.stringify({
+        sessionStorage.setItem('clastenStayPendingPaystack',JSON.stringify({
           reference:response.reference,
           metadata:metadata||{},
           invoiceId:metadata?.invoiceId||metadata?.paymentType||'',
@@ -1783,13 +1800,13 @@
       const reference=params.get('reference')||params.get('trxref');
       if(!reference)return false;
       history.replaceState({},document.title,location.pathname+location.hash);
-      const email=sessionStorage.getItem('hotelHubActiveEmail');
+      const email=sessionStorage.getItem('clastenStayActiveEmail');
       const account=email&&accountStore[email];
       if(account){
         const tenant=(account.tenants||[]).find(item=>item.id===account.activeTenantId)||(account.tenants||[])[0];
         db=tenant?.db||account.db||db;
       }
-      const pending=JSON.parse(sessionStorage.getItem('hotelHubPendingPaystack')||'null');
+      const pending=JSON.parse(sessionStorage.getItem('clastenStayPendingPaystack')||'null');
       const result=await postToAppsScript('paystackVerify',{reference});
       if(!result.success){
         toast(result.message||'Payment could not be verified. Your subscription is still pending.');
@@ -1834,16 +1851,16 @@
       }
       logActivity(`Verified Paystack payment ${reference}`);
       save();
-      sessionStorage.removeItem('hotelHubPendingPaystack');
-      sessionStorage.removeItem('hotelHubPendingSignupPlan');
-      sessionStorage.removeItem('hotelHubPendingSignupBillingCycle');
+      sessionStorage.removeItem('clastenStayPendingPaystack');
+      sessionStorage.removeItem('clastenStayPendingSignupPlan');
+      sessionStorage.removeItem('clastenStayPendingSignupBillingCycle');
       toast('Paystack payment verified successfully');
       return true;
     }
 
     async function loadActiveWorkspace() {
-      const email=sessionStorage.getItem('hotelHubActiveEmail');
-      const backendToken=sessionStorage.getItem('hotelHubBackendToken');
+      const email=sessionStorage.getItem('clastenStayActiveEmail');
+      const backendToken=sessionStorage.getItem('clastenStayBackendToken');
       if(!email||!backendToken)return false;
       const cachedAccount=accountStore[email]||{};
       const cachedTenants=Array.isArray(cachedAccount.tenants)?cachedAccount.tenants:[];
@@ -1853,7 +1870,7 @@
         toast(response.message||'Could not load your hotel data from Google Sheets.');
         return false;
       }
-      if(response.spreadsheetUrl)sessionStorage.setItem('hotelHubSpreadsheetUrl',response.spreadsheetUrl);
+      if(response.spreadsheetUrl)sessionStorage.setItem('clastenStaySpreadsheetUrl',response.spreadsheetUrl);
       const tenants=(response.tenants||[]).map(item=>({
         id:item.id,
         name:item.name,
@@ -1901,7 +1918,7 @@
         email,
         profileImage:response.profileImage||cachedAccount.profileImage||'',
         assistantConfigured:response.assistantConfigured===true,
-        role:sessionStorage.getItem('hotelHubActiveStaffEmail')?(cachedAccount.role||'Receptionist'):'Hotel Owner/Admin',
+        role:sessionStorage.getItem('clastenStayActiveStaffEmail')?(cachedAccount.role||'Receptionist'):'Hotel Owner/Admin',
         plan:response.plan||cachedAccount.plan||'Professional',
         trialStart:response.trialStart||cachedAccount.trialStart||'',
         trialEnd:response.trialEnd||cachedAccount.trialEnd||'',
@@ -1941,8 +1958,8 @@
         tenants.push({id:created.tenantId,name:legacyName,db:legacyTenant.db});
         knownHotelNames.add(normalizedName);
       }
-      localStorage.removeItem('hotelHubAccounts');
-      localStorage.removeItem('hotelHubDB');
+      localStorage.removeItem('clastenStayAccounts');
+      localStorage.removeItem('clastenStayDB');
       return true;
     }
 
@@ -1963,12 +1980,12 @@
       document.body.classList.remove('guest-account-modal-open');
       $('#guestPortalView').classList.add('hidden');
       $('#guestPortalView').innerHTML='';
-      const signedInEmail=sessionStorage.getItem('hotelHubActiveEmail');
-      if(signedInEmail&&!sessionStorage.getItem('hotelHubBackendToken')){
-        sessionStorage.removeItem('hotelHubActiveEmail');
-        sessionStorage.removeItem('hotelHubActiveStaffEmail');
+      const signedInEmail=sessionStorage.getItem('clastenStayActiveEmail');
+      if(signedInEmail&&!sessionStorage.getItem('clastenStayBackendToken')){
+        sessionStorage.removeItem('clastenStayActiveEmail');
+        sessionStorage.removeItem('clastenStayActiveStaffEmail');
       }
-      if(sessionStorage.getItem('hotelHubActiveEmail')){
+      if(sessionStorage.getItem('clastenStayActiveEmail')){
         const loaded=await loadActiveWorkspace();
         if(!loaded)return;
       }
@@ -2022,7 +2039,7 @@
         toast(response.message||'Hotel portal could not be loaded.');
         return;
       }
-      const email=sessionStorage.getItem('hotelHubActiveEmail');
+      const email=sessionStorage.getItem('clastenStayActiveEmail');
       if(email&&accountStore[email]){
         ensureMultiHotel();
         const tenant=activeTenant();
@@ -2030,7 +2047,7 @@
         if(tenant)tenant.db=db;
         accountStore[email].db=db;
         ensureDbCollections();
-        if(!db.onboardingComplete||sessionStorage.getItem('hotelHubPendingSignupPlan')){showOnboarding();return;}
+        if(!db.onboardingComplete||sessionStorage.getItem('clastenStayPendingSignupPlan')){showOnboarding();return;}
         showAdminPortal();
         return;
       }
@@ -2049,12 +2066,12 @@
       googleResendTimer=null;
       currentAuthMode=mode;
       selectedPlan=plan;
-      sessionStorage.removeItem('hotelHubPendingSignupPlan');
-      sessionStorage.removeItem('hotelHubPendingSignupBillingCycle');
+      sessionStorage.removeItem('clastenStayPendingSignupPlan');
+      sessionStorage.removeItem('clastenStayPendingSignupBillingCycle');
       if(mode==='signup'&&subscriptionCheckout){
         selectedBillingCycle=billingCycle==='Annual'?'Annual':'Monthly';
-        sessionStorage.setItem('hotelHubPendingSignupPlan',plan);
-        sessionStorage.setItem('hotelHubPendingSignupBillingCycle',selectedBillingCycle);
+        sessionStorage.setItem('clastenStayPendingSignupPlan',plan);
+        sessionStorage.setItem('clastenStayPendingSignupBillingCycle',selectedBillingCycle);
       }
       $('#landingView').classList.add('hidden');
       $('#appView').classList.add('hidden');
@@ -2228,13 +2245,13 @@
         db:activeRecord.db||previousAccount.db||null,
         tenants
       });
-      sessionStorage.setItem('hotelHubBackendToken',backendToken);
-      sessionStorage.setItem('hotelHubActiveEmail',email);
-      if(response.spreadsheetUrl)sessionStorage.setItem('hotelHubSpreadsheetUrl',response.spreadsheetUrl);
+      sessionStorage.setItem('clastenStayBackendToken',backendToken);
+      sessionStorage.setItem('clastenStayActiveEmail',email);
+      if(response.spreadsheetUrl)sessionStorage.setItem('clastenStaySpreadsheetUrl',response.spreadsheetUrl);
       if(response.isStaff&&response.staffEmail){
-        sessionStorage.setItem('hotelHubActiveStaffEmail',String(response.staffEmail).trim().toLowerCase());
+        sessionStorage.setItem('clastenStayActiveStaffEmail',String(response.staffEmail).trim().toLowerCase());
       }else{
-        sessionStorage.removeItem('hotelHubActiveStaffEmail');
+        sessionStorage.removeItem('clastenStayActiveStaffEmail');
       }
       return true;
     }
@@ -2245,7 +2262,7 @@
       await setup();
       if(!response.created)toast('Signed in with Google');
     }
-    function choosePlan(el,plan){selectedPlan=plan;if(sessionStorage.getItem('hotelHubPendingSignupPlan'))sessionStorage.setItem('hotelHubPendingSignupPlan',plan);const note=$('#subscriptionSelectionNote');if(note)note.textContent=`Selected plan: ${plan} · ${sessionStorage.getItem('hotelHubPendingSignupBillingCycle')==='Annual'?'Yearly':'Monthly'} billing.`;$$('.plan-option').forEach(x=>x.classList.remove('selected'));el.classList.add('selected')}
+    function choosePlan(el,plan){selectedPlan=plan;if(sessionStorage.getItem('clastenStayPendingSignupPlan'))sessionStorage.setItem('clastenStayPendingSignupPlan',plan);const note=$('#subscriptionSelectionNote');if(note)note.textContent=`Selected plan: ${plan} · ${sessionStorage.getItem('clastenStayPendingSignupBillingCycle')==='Annual'?'Yearly':'Monthly'} billing.`;$$('.plan-option').forEach(x=>x.classList.remove('selected'));el.classList.add('selected')}
     async function registerAccount(){
       const name=$('#authName').value.trim(),hotel=$('#authHotel').value.trim(),email=$('#authEmail').value.trim().toLowerCase(),password=$('#authPassword').value;
       if(!name||!hotel||!email||password.length<6)return toast('Complete all fields and use a 6-character password');
@@ -2268,7 +2285,7 @@
     }
     function renderHotelStaffLogin(hotel){
       const color=safePortalColor(hotel.brandColor);
-      $('#guestPortalView').innerHTML=`<div class="login-wrap"><div class="login"><div class="brand"><span class="brand-mark" style="background:${color}">${esc((hotel.brandName||'L').trim().charAt(0).toUpperCase())}</span>${esc(hotel.brandName||hotel.hotel)}</div><h2>Staff sign in</h2><p class="login-sub">Sign in to the ${esc(hotel.hotel)} staff workspace.</p><form id="hotelStaffLoginForm"><input type="hidden" id="staffHotelSlug" value="${esc(hotel.slug)}"><div class="field"><label for="hotelStaffEmail">Staff email</label><input id="hotelStaffEmail" type="email" autocomplete="username" required></div><div class="field" style="margin-top:12px"><label for="hotelStaffPassword">Password</label><input id="hotelStaffPassword" type="password" autocomplete="current-password" required></div><button class="btn" type="submit" style="background:${color}">Sign in</button></form><button class="action-link" style="display:block;margin:16px auto 0" type="button" onclick="returnToHotelHub()">Back to Clasten Stay</button></div></div>`;
+      $('#guestPortalView').innerHTML=`<div class="login-wrap"><div class="login"><div class="brand"><span class="brand-mark" style="background:${color}">${esc((hotel.brandName||'L').trim().charAt(0).toUpperCase())}</span>${esc(hotel.brandName||hotel.hotel)}</div><h2>Staff sign in</h2><p class="login-sub">Sign in to the ${esc(hotel.hotel)} staff workspace.</p><form id="hotelStaffLoginForm"><input type="hidden" id="staffHotelSlug" value="${esc(hotel.slug)}"><div class="field"><label for="hotelStaffEmail">Staff email</label><input id="hotelStaffEmail" type="email" autocomplete="username" required></div><div class="field" style="margin-top:12px"><label for="hotelStaffPassword">Password</label><input id="hotelStaffPassword" type="password" autocomplete="current-password" required></div><button class="btn" type="submit" style="background:${color}">Sign in</button></form><button class="action-link" style="display:block;margin:16px auto 0" type="button" onclick="returnToClastenStay()">Back to Clasten Stay</button></div></div>`;
       $('#hotelStaffLoginForm').onsubmit=event=>{
         event.preventDefault();
         return withButtonProgress(event.currentTarget.querySelector('button[type="submit"]'),'Signing in...',()=>loginHotelStaff());
@@ -2291,11 +2308,11 @@
       location.hash=`#/staff/${encodeURIComponent(slug)}`;
       setup();
     }
-    function returnToHotelHub(){
-      sessionStorage.removeItem('hotelHubActiveEmail');
-      sessionStorage.removeItem('hotelHubActiveStaffEmail');
-      sessionStorage.removeItem('hotelHubBackendToken');
-      sessionStorage.removeItem('hotelHubSpreadsheetUrl');
+    function returnToClastenStay(){
+      sessionStorage.removeItem('clastenStayActiveEmail');
+      sessionStorage.removeItem('clastenStayActiveStaffEmail');
+      sessionStorage.removeItem('clastenStayBackendToken');
+      sessionStorage.removeItem('clastenStaySpreadsheetUrl');
       history.replaceState({},document.title,location.pathname+location.search);
       setup();
     }
@@ -2311,11 +2328,11 @@
       $('#setupTimezone').value=db.timezone||'Local time';
       $('#setupRooms').value=Array.isArray(db.rooms)&&db.rooms.length?db.rooms.length:10;
       $('#setupAddress').value=db.address||'';
-      const pendingPlan=sessionStorage.getItem('hotelHubPendingSignupPlan');
+      const pendingPlan=sessionStorage.getItem('clastenStayPendingSignupPlan');
       if(pendingPlan){
         const note=document.createElement('p');
         note.className='contact-note';
-        note.textContent=`Selected plan: ${pendingPlan} · ${sessionStorage.getItem('hotelHubPendingSignupBillingCycle')==='Annual'?'Yearly':'Monthly'} payment after property setup.`;
+        note.textContent=`Selected plan: ${pendingPlan} · ${sessionStorage.getItem('clastenStayPendingSignupBillingCycle')==='Annual'?'Yearly':'Monthly'} payment after property setup.`;
         $('#onboardingView form').before(note);
       }
       $('#onboardingForm').onsubmit=e=>{
@@ -2341,9 +2358,9 @@
       db.rooms=[];for(let i=1;i<=rooms;i++){db.rooms.push({number:String(i).padStart(3,'0'),type:i>rooms*.8?'Deluxe':'Standard',status:'Available',floor:String(Math.ceil(i/10)),rate:i>rooms*.8?180000:120000})}
       db.housekeepingTasks=[];db.activity=[];db.dashboardRole='Manager';
       db.paymentTransactions=[];db.menuItems=[];db.restaurantOrders=[];db.inventory=[];
-      const pendingPlan=sessionStorage.getItem('hotelHubPendingSignupPlan');
-      const pendingBillingCycle=sessionStorage.getItem('hotelHubPendingSignupBillingCycle')||'Monthly';
-      const trialAccount=accountStore[sessionStorage.getItem('hotelHubActiveEmail')]||{};
+      const pendingPlan=sessionStorage.getItem('clastenStayPendingSignupPlan');
+      const pendingBillingCycle=sessionStorage.getItem('clastenStayPendingSignupBillingCycle')||'Monthly';
+      const trialAccount=accountStore[sessionStorage.getItem('clastenStayActiveEmail')]||{};
       db.subscription={plan:db.plan||'Professional',status:pendingPlan?'Pending Payment':'Trial',billingCycle:pendingBillingCycle,nextBilling:pendingPlan?'':trialAccount.trialEnd||'',trialStart:trialAccount.trialStart||'',trialEnd:trialAccount.trialEnd||'',paymentMethod:'Not configured'};
       db.staff=[];
       const account=activeAccount();
@@ -2355,14 +2372,14 @@
       }
       const saved=await save();
       if(!saved){
-        if(!sessionStorage.getItem('hotelHubBackendToken')||!activeTenant()?.id){
+        if(!sessionStorage.getItem('clastenStayBackendToken')||!activeTenant()?.id){
           toast('Your sign-in session expired. Please sign in again to save your property setup.');
         }
         return;
       }
       const synced=await workspaceSaveChain;
       if(!synced){
-        const key=workspaceCacheKey(sessionStorage.getItem('hotelHubActiveEmail'),activeTenant()?.id);
+        const key=workspaceCacheKey(sessionStorage.getItem('clastenStayActiveEmail'),activeTenant()?.id);
         if(!workspaceSyncErrors.has(key))toast('Your hotel spreadsheet could not be created. Check your connection and try again.');
         return;
       }
@@ -2405,7 +2422,7 @@
       const select=$('#propertyLabel');
       if(!account||!select)return;
       ensureMultiHotel();
-      const staffEmail=sessionStorage.getItem('hotelHubActiveStaffEmail');
+      const staffEmail=sessionStorage.getItem('clastenStayActiveStaffEmail');
       if(staffEmail){
         const tenant=activeTenant();
         select.innerHTML=tenant?`<option value="${esc(tenant.id)}">${esc(tenant.name)}</option>`:'';
@@ -2428,7 +2445,7 @@
       const account=activeAccount();
       if(!account)return;
       account.activeTenantId=tenantId;
-      sessionStorage.removeItem('hotelHubActiveStaffEmail');
+      sessionStorage.removeItem('clastenStayActiveStaffEmail');
       setup();
       toast('Hotel workspace changed');
     }
@@ -2508,13 +2525,13 @@
     };
     $('#notificationBtn').onclick=openNotifications;
     $('#profileBtn').onclick=()=>{
-      const email=sessionStorage.getItem('hotelHubActiveEmail'),account=accountStore[email]||{name:'Owner'};
+      const email=sessionStorage.getItem('clastenStayActiveEmail'),account=accountStore[email]||{name:'Owner'};
       if(!isHotelAdmin()){
         const staff=currentStaffMember();
         return openModal('Staff account',`<div class="field"><label>Name</label><input value="${esc(staff?.name||account.name)}" disabled></div><div class="field" style="margin-top:12px"><label>Role</label><input value="${esc(currentRole())}" disabled></div><div class="field" style="margin-top:12px"><label>Hotel</label><input value="${esc(db.propertyName)}" disabled></div>`,`<button class="btn btn-secondary" onclick="logout()">Sign out</button>`);
       }
       profileImageDraft=account.profileImage||'';
-      const sheetUrl=sessionStorage.getItem('hotelHubSpreadsheetUrl');
+      const sheetUrl=sessionStorage.getItem('clastenStaySpreadsheetUrl');
       const sheetLink=sheetUrl?`<a class="btn btn-secondary" href="${esc(sheetUrl)}" target="_blank" rel="noopener noreferrer">Open my Google Sheet</a>`:'';
       const avatar=profileImageDraft||'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=96&h=96&q=80';
       openModal('Account',`<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px"><img id="profileImagePreview" class="avatar" src="${esc(avatar)}" alt="Profile photo preview" style="width:64px;height:64px"><div class="field"><label for="profileImageFile">Profile picture</label><input id="profileImageFile" type="file" accept="image/*"></div></div><div class="field"><label for="profileName">Admin name</label><input id="profileName" value="${esc(account.name)}"></div><div class="field" style="margin-top:12px"><label>Role</label><input value="${esc(currentRole())}" disabled></div><div class="field" style="margin-top:12px"><label>Plan</label><input value="${esc(db.plan)}" disabled></div>`,`<button class="btn btn-secondary" onclick="openAddHotel()">Add hotel</button>${sheetLink}<button class="btn btn-secondary" onclick="logout()">Sign out</button><button class="btn" onclick="saveProfile()">Save changes</button>`);
@@ -2536,7 +2553,7 @@
     $('#contactForm').addEventListener('submit',submitContactRequest);
 
     async function saveProfile(){
-      const email=sessionStorage.getItem('hotelHubActiveEmail');
+      const email=sessionStorage.getItem('clastenStayActiveEmail');
       if(!isHotelAdmin())return toast('Only the hotel administrator can update account details');
       const name=$('#profileName').value.trim();
       if(!name)return toast('Your name is required');
@@ -2580,7 +2597,7 @@
         reader.readAsDataURL(file);
       });
     }
-    function logout(){sessionStorage.removeItem('hotelHubActiveEmail');sessionStorage.removeItem('hotelHubActiveStaffEmail');sessionStorage.removeItem('hotelHubBackendToken');sessionStorage.removeItem('hotelHubSpreadsheetUrl');sessionStorage.removeItem('hotelHubAuth');location.reload()}
+    function logout(){sessionStorage.removeItem('clastenStayActiveEmail');sessionStorage.removeItem('clastenStayActiveStaffEmail');sessionStorage.removeItem('clastenStayBackendToken');sessionStorage.removeItem('clastenStaySpreadsheetUrl');sessionStorage.removeItem('clastenStayAuth');location.reload()}
     function render(){
       if(saveActionInProgress){pendingRender=true;return}
       applyRolePermissions();
@@ -2631,7 +2648,7 @@
       if(!mount)return;
       const account=activeAccount();
       const tenant=activeTenant();
-      const staffPortal=Boolean(sessionStorage.getItem('hotelHubActiveStaffEmail'))||
+      const staffPortal=Boolean(sessionStorage.getItem('clastenStayActiveStaffEmail'))||
         Boolean(account&&account.role==='staff');
       if(!account||!tenant||staffPortal||!hasPlanFeature('adminAssistant',account.plan)){
         mount.innerHTML='';
@@ -2653,7 +2670,6 @@
       mount.innerHTML=`<div class="assistant-widget">
         ${hotelAssistantState.open?`<section class="assistant-panel" role="dialog" aria-label="Ask Clasten Stay">
           <header class="assistant-header"><div><strong>Ask Clasten Stay</strong><small>Hotel operations assistant</small></div><button class="assistant-close" type="button" aria-label="Close assistant" onclick="toggleHotelAssistant()">×</button></header>
-          <p class="assistant-disclaimer">Your question and limited workspace summaries are sent to Google Gemini. AI can make mistakes; check important information in your workspace. This assistant cannot make changes.</p>
           <div class="assistant-messages" id="hotelAssistantMessages" aria-live="polite">${messages.map(message=>`<div class="assistant-message ${message.role==='user'?'user':''}">${esc(message.text)}</div>`).join('')}${hotelAssistantState.busy?'<div class="assistant-typing" role="status" aria-label="Ask Clasten Stay is typing"><span></span><span></span><span></span></div>':''}</div>
           ${configured&&!hasUserMessages?renderAssistantSuggestions(['Summarize reservations by status','How many rooms are currently available?','Are any items low on stock?'],'hotelAssistantQuestion'):''}
           ${configured?`<form class="assistant-form" id="hotelAssistantForm"><input id="hotelAssistantQuestion" maxlength="500" placeholder="Ask about this hotel..." aria-label="Ask Clasten Stay a question" required${hotelAssistantState.busy?' disabled':''}><button class="btn" type="submit"${hotelAssistantState.busy?' disabled':''}>${hotelAssistantState.busy?'…':'Ask'}</button></form>`:'<p class="assistant-disclaimer">Ask Clasten Stay is not configured yet. Add GEMINI_API_KEY in Apps Script properties to enable it.</p>'}
@@ -2687,7 +2703,7 @@
       try{
         const response=await postToAppsScript('assistantChat',{
           mode:'admin',
-          backendToken:sessionStorage.getItem('hotelHubBackendToken')||'',
+          backendToken:sessionStorage.getItem('clastenStayBackendToken')||'',
           tenantId:tenantId,
           question:question,
           history:assistantHistoryForRequest(hotelAssistantState.messages.slice(0,-1))
@@ -2752,8 +2768,8 @@
         ||$$('#content select:not(.filter-control)').some(field=>field.selectedIndex!==Array.from(field.options).findIndex(option=>option.defaultSelected));
     }
     async function refreshWorkspaceFromServer(){
-      const email=sessionStorage.getItem('hotelHubActiveEmail');
-      const backendToken=sessionStorage.getItem('hotelHubBackendToken');
+      const email=sessionStorage.getItem('clastenStayActiveEmail');
+      const backendToken=sessionStorage.getItem('clastenStayBackendToken');
       const tenant=activeTenant();
       if(!email||!backendToken||!tenant||workspaceRefreshInProgress||$('#appView').classList.contains('hidden')||refreshHasUnsavedEdits())return false;
       const cacheKey=workspaceCacheKey(email,tenant.id);
@@ -2814,7 +2830,7 @@
       workspaceRefreshTimer=setInterval(refreshWorkspaceFromServer,15000);
     }
     function getPortalNotifications(){
-      const staffEmail=String(sessionStorage.getItem('hotelHubActiveStaffEmail')||'').toLowerCase();
+      const staffEmail=String(sessionStorage.getItem('clastenStayActiveStaffEmail')||'').toLowerCase();
       const staff=currentStaffMember();
       const messages=(db.staffMessages||[])
         .filter(message=>staffEmail&&String(message.recipientEmail||'').toLowerCase()===staffEmail)
@@ -2957,7 +2973,7 @@
     ];
 
     function guideIntroKey(){
-      return `hotelHubGuideIntroSeen:${String(activeAccount()?.email||'').trim().toLowerCase()}`;
+      return `clastenStayGuideIntroSeen:${String(activeAccount()?.email||'').trim().toLowerCase()}`;
     }
     function guideIntroSeen(){
       return localStorage.getItem(guideIntroKey())==='true';
@@ -3103,7 +3119,7 @@
       $$('[data-page-link]').forEach(button=>button.onclick=()=>navigate(button.dataset.pageLink));
     }
     function currentAccountName() {
-      const email=sessionStorage.getItem('hotelHubActiveEmail');
+      const email=sessionStorage.getItem('clastenStayActiveEmail');
       return accountStore[email]?.name||'there';
     }
     function setupChecklist() {
@@ -4001,7 +4017,7 @@
       const livePortalTab=openLivePortal?window.open('about:blank','_blank'):null;
       if(openLivePortal&&!livePortalTab)return toast('Your browser blocked the new tab. Allow pop-ups and try again.');
       const tenant=activeTenant();
-      const syncKey=workspaceCacheKey(sessionStorage.getItem('hotelHubActiveEmail'),tenant?.id);
+      const syncKey=workspaceCacheKey(sessionStorage.getItem('clastenStayActiveEmail'),tenant?.id);
       db.portal={
         published:openLivePortal||$('#portalPublished').checked,brandName,slug,brandColor:$('#portalColor').value,
         headline,description:$('#portalDescription').value.trim(),heroImage:image,galleryImages,contactEmail:email,
@@ -4277,7 +4293,7 @@
       else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
     }
     function guestAccountStorageKey(scope){
-      return `hotelHubGuestToken:${String(scope||'')}`;
+      return `clastenStayGuestToken:${String(scope||'')}`;
     }
     function resetGuestAccountState(){
       Object.assign(guestAccountState,{stage:'signedOut',busy:false,email:'',name:'',phone:'',challengeId:'',profile:null,bookings:[],message:''});
